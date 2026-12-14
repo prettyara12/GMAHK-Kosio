@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototipe GMAHK Kosio (berbasis Adventech)</title>
+<meta name="description" content="Prototipe arah visual website GMAHK Jemaat Kosio berbasis bahasa visual Adventech: Lato, biru Adventech, sampul Sekolah Sabat, Opsi Baca, dan hero Langit Kosio yang mengikuti matahari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+  /* Diterapkan sebelum paint: Opsi Baca (pola ReaderOptions Adventech) dari perangkat */
+  try {
+    var o = JSON.parse(localStorage.getItem("kosio-opsi-baca") || "{}"), r = document.documentElement;
+    if (o.tema && o.tema !== "otomatis") r.setAttribute("data-tema", o.tema);
+    if (o.huruf === "lato") r.setAttribute("data-huruf", "lato");
+    var u = { 1: "90", 3: "112", 4: "125", 5: "150" }[o.ukuran];
+    if (u) r.setAttribute("data-baca", u);
+    if (o.kontras) r.setAttribute("data-kontras", "");
+    if (o.gerak) r.setAttribute("data-gerak", "kurang");
+  } catch (e) {}
+</script>
+<style>
+/* ===== Token Adventech (sumber: sabbath-school-web tailwind.config.js, sabbath-school-android SsColors.kt, adventech.io) ===== */
+:root{
+  --primer:#2E5797;          /* BaseBlue / --color-primary */
+  --primer-hover:#244677;    /* turunan */
+  --aksen-1000:#2F557F; --aksen-900:#002D47; --aksen-800:#00506B; --aksen-600:#0096B4; --aksen-50:#E3F3F7;
+  --abu-1:#EFEFEF; --abu-2:#8F8E94; --abu-3:#606060; --abu-4:#383838; --abu-5:#1A1A1A;
+  --sepia:#FBF0D9; --hijau:#21D368; --merah:#F1706B;
+
+  /* Tema Terang (bawaan) */
+  --bg:#FFFFFF; --bg-soft:#F9FAFB; --surface-2:#EFEFEF;
+  --ink:#1A1A1A; --ink-body:#606060; --ink-faint:#8F8E94; --line:#E8E9EB;
+  --link:var(--primer); --label:var(--primer);
+  --btn-bg:var(--primer); --btn-ink:#FFFFFF; --btn-hover:var(--primer-hover);
+  --sabat-isi:var(--aksen-50); --sabat-ink:var(--abu-5);
+  --sampul-shadow:0 10px 15px -3px rgb(156 163 175/.5),0 4px 6px -4px rgb(156 163 175/.5);
+  --menu-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1),0 0 0 1px rgb(0 0 0/.05);
+  --ajakan-shadow:0 20px 30px 0 rgb(0 0 0/.2);
+
+  --sans:"Lato",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"PT Serif",Georgia,"Times New Roman",serif;
+  --baca:var(--serif);
+
+  /* Gerak Adventech */
+  --dur-keluar:75ms; --dur-masuk:100ms; --dur-hover:200ms; --dur-angkat:250ms; --dur-warna:.5s;
+  --ease-masuk:cubic-bezier(0,0,.2,1); --ease-keluar:cubic-bezier(.4,0,1,1); --ease-angkat:cubic-bezier(.4,0,.2,1);
+
+  /* Langit bawaan (siang), dipakai bila JS mati */
+  --sky-top:#0096B4; --sky-bottom:#E3F3F7; --sky-ink:#1A1A1A;
+  --h1:#A6D9E5; --h2:#3E7A9E; --h3:#00506B; --h4:#002D47; --win:#E3F3F7;
+  --sx:72%; --sy:30%;
+  color-scheme:light;
+}
+/* Tema Gelap (Adventech: hitam murni, tombol putih) */
+:root[data-tema=gelap]{color-scheme:dark;--bg:#000;--bg-soft:#000;--surface-2:#1A1A1A;--ink:#FFF;--ink-body:#EFEFEF;--ink-faint:#8F8E94;--line:rgb(255 255 255/.12);--link:#94BDFD;--label:#94BDFD;--btn-bg:#FFF;--btn-ink:#000;--btn-hover:#E3F3F7;--sabat-isi:var(--aksen-800);--sabat-ink:#FFF;--sampul-shadow:0 10px 15px -3px rgb(0 0 0/.6);--menu-shadow:0 10px 15px -3px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.12)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema]){color-scheme:dark;--bg:#000;--bg-soft:#000;--surface-2:#1A1A1A;--ink:#FFF;--ink-body:#EFEFEF;--ink-faint:#8F8E94;--line:rgb(255 255 255/.12);--link:#94BDFD;--label:#94BDFD;--btn-bg:#FFF;--btn-ink:#000;--btn-hover:#E3F3F7;--sabat-isi:var(--aksen-800);--sabat-ink:#FFF;--sampul-shadow:0 10px 15px -3px rgb(0 0 0/.6);--menu-shadow:0 10px 15px -3px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.12)}
+}
+/* Tema Sepia (Adventech reader) */
+:root[data-tema=sepia]{--bg:#FBF0D9;--bg-soft:#F6E8CB;--surface-2:#F3E4C4;--ink:#1A1A1A;--ink-body:#383838;--ink-faint:#606060;--line:#E6D5B3}
+:root[data-huruf=lato]{--baca:var(--sans)}
+:root[data-baca="90"]{font-size:90%}
+:root[data-baca="112"]{font-size:112.5%}
+:root[data-baca="125"]{font-size:125%}
+:root[data-baca="150"]{font-size:150%}
+:root[data-kontras]{--ink-body:var(--ink);--ink-faint:var(--ink-body);--line:var(--abu-2)}
+:root[data-kontras] a:not(.btn):not(.lihat){text-decoration:underline}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink-body);font:400 1.125rem/1.6 var(--sans);overflow-x:clip;transition:background-color var(--dur-warna),color var(--dur-warna)}
+img,svg{max-width:100%}
+a{color:var(--link);text-underline-offset:3px;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+h1,h2,h3{margin:0;color:var(--ink)}
+p{margin:0}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,12px,env(safe-area-inset-left,0px));padding-right:max(5vw,12px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.num{font-variant-numeric:tabular-nums}
+.catatan{font-size:1rem;color:var(--ink-faint);margin-top:18px}
+.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--bg);padding:10px 14px;border-radius:8px}
+.skip:focus{left:12px}
+
+/* ===== Label grup (Adventech .feed-group) + "Lihat semua" ===== */
+.grup-kepala{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.label-grup{font:700 1rem/1.3 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--label)}
+.lihat{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:6px 6px 6px 12px;border-radius:4px;font-size:1rem;color:var(--label);transition:background-color var(--dur-hover),color var(--dur-hover)}
+.lihat:hover{background:var(--btn-bg);color:var(--btn-ink);text-decoration:none}
+.lihat svg{width:16px;height:16px}
+.judul-seksi{font:900 clamp(1.953rem,1.5rem + 1.6vw,3.052rem)/1.1 var(--sans);letter-spacing:-.01em}
+.lead{font:300 1.25rem/1.55 var(--sans);color:var(--ink-body);max-width:60ch;margin-top:12px}
+
+/* ===== Tombol pil (Adventech) ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 24px;border-radius:9999px;border:0;font:700 .875rem/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;cursor:pointer;transition:background-color var(--dur-hover) var(--ease-keluar),filter var(--dur-hover) var(--ease-keluar),transform 100ms}
+.btn:hover{text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-utama{background:var(--btn-bg);color:var(--btn-ink)}
+.btn-utama:hover{background:var(--btn-hover);filter:drop-shadow(0 10px 8px rgb(0 0 0/.04)) drop-shadow(0 4px 3px rgb(0 0 0/.1))}
+.btn-ajakan{box-shadow:var(--ajakan-shadow)}
+.btn-garis{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn-putih{background:#FFF;color:var(--aksen-800)}
+.btn-putih:hover{background:var(--aksen-50)}
+.btn-konten{background:var(--konten,var(--btn-bg));color:#FFF}
+.btn-konten:hover{filter:brightness(.88) drop-shadow(0 4px 3px rgb(0 0 0/.1))}
+.btn svg{width:18px;height:18px;flex:none}
+:root[data-baca="125"] .btn,:root[data-baca="150"] .btn{min-height:48px}
+
+/* ===== Header (pola Header.vue Adventech) ===== */
+.hdr{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:20px;padding:12px max(5vw,12px);color:var(--sky-ink);border-bottom:1px solid transparent;transition:background-color var(--dur-hover),color var(--dur-hover),border-color var(--dur-hover)}
+.hdr.solid{background:var(--bg);color:var(--ink);border-bottom-color:var(--line)}
+.lock{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin-right:auto}
+.lock:hover{text-decoration:none}
+.mark{width:2.25rem;height:2.25rem;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;display:grid;place-items:center;font:700 .5625rem/1 var(--sans)}
+.lock span span{display:block;font:700 .875rem/1.2 var(--sans)}
+.nav{display:flex;gap:24px}
+.nav a{color:inherit;font-weight:700;font-size:1rem}
+.aa{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:transparent;color:inherit;font:700 1.0625rem/1 var(--sans);cursor:pointer;box-shadow:inset 0 0 0 2px currentColor;transition:background-color var(--dur-hover)}
+.aa:hover{background:rgb(127 127 127/.15)}
+@media(max-width:960px){.nav,.hdr .btn{display:none}}
+
+/* ===== Langit Kosio (lapisan khas, warna dari token Adventech) ===== */
+.langit{--bukit-h:clamp(160px,26vw,380px);position:relative;isolation:isolate;overflow:hidden;min-height:min(94svh,860px);display:flex;flex-direction:column;color:var(--sky-ink);background:linear-gradient(to bottom,var(--sky-top),var(--sky-bottom));transition:color 2s}
+.langit h1{color:inherit}
+.langit-isi{position:relative;z-index:3;padding:clamp(108px,16vh,168px) max(5vw,12px) calc(var(--bukit-h) + 40px);max-width:1240px;width:100%;margin-inline:auto}
+.sapa{font:700 1.125rem/1.4 var(--sans)}
+.hero{font:900 clamp(2.441rem,1.4rem + 4.6vw,5.96rem)/1.05 var(--sans);letter-spacing:-.015em;margin-top:8px;max-width:13ch}
+.mundur{margin-top:22px;font:400 1.25rem/1.55 var(--sans);max-width:46ch;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:baseline}
+.mundur b{font-weight:900}
+.titik{width:12px;height:12px;border-radius:50%;background:currentColor;transform:translateY(-1px)}
+.titik.hidup{background:var(--hijau);box-shadow:0 0 0 4px rgb(33 211 104/.3)}
+.matahari{position:absolute;z-index:1;left:var(--sx);top:var(--sy);width:clamp(56px,7vw,96px);aspect-ratio:1;border-radius:50%;background:var(--surya,#FFF);box-shadow:0 0 0 14px rgb(255 255 255/.28),0 0 0 34px rgb(255 255 255/.12);transform:translate(-50%,-50%);transition:left 2s var(--ease-angkat),top 2s var(--ease-angkat),background-color 2s}
+.langit[data-keadaan=malam] .matahari{box-shadow:0 0 0 10px rgb(227 243 247/.10),0 0 0 26px rgb(227 243 247/.05);width:clamp(40px,5vw,64px)}
+.bintang{position:absolute;inset:0 0 40% 0;z-index:0;opacity:0;transition:opacity 2s}
+.langit[data-keadaan=malam] .bintang{opacity:1}
+.bintang i{position:absolute;width:2px;height:2px;border-radius:50%;background:#FFF;animation:kedip 5s ease-in-out infinite}
+@keyframes kedip{50%{opacity:.35}}
+:root[data-baca="125"] .langit,:root[data-baca="150"] .langit,:root[data-kontras] .langit{background:var(--sky-bottom)}
+:root[data-baca="125"] .langit[data-keadaan=malam],:root[data-baca="150"] .langit[data-keadaan=malam],:root[data-kontras] .langit[data-keadaan=malam]{background:var(--sky-top)}
+:root[data-baca="125"] :is(.matahari,.bintang),:root[data-baca="150"] :is(.matahari,.bintang),:root[data-kontras] :is(.matahari,.bintang){display:none}
+.bukit{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--bukit-h);width:100%}
+.bukit path,.bukit rect,.bukit polygon{transition:fill 2s}
+@media(max-width:767px){.langit{min-height:max(70svh,520px)}.langit-isi{padding-top:92px}.gereja{transform:translateX(-260px)}.matahari{width:44px}.langit[data-keadaan=malam] .matahari{width:36px}}
+
+/* ===== Simulasi waktu (khusus prototipe) ===== */
+.sim{position:fixed;z-index:70;left:max(2vw,12px);bottom:16px;display:flex;align-items:center;gap:10px;background:#FFF;color:var(--abu-5);padding:8px 8px 8px 14px;border-radius:9999px;box-shadow:var(--menu-shadow);width:min(440px,calc(100% - 24px));font:400 13px/1.2 var(--sans)}
+@media(max-width:767px){.sim{bottom:80px}.sim label{position:absolute;left:-999px}}
+.sim label{font-weight:700;white-space:nowrap}
+.sim input[type=range]{flex:1 1 auto;accent-color:var(--primer);min-height:32px}
+.sim button{min-height:32px;padding:0 12px;border-radius:9999px;border:0;background:var(--primer);color:#FFF;font:700 12px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.sim output{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+
+/* ===== Uji 3 detik ===== */
+.uji{padding-block:0 8px;margin-top:-1px}
+.uji .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;transform:translateY(-36px)}
+.kartu{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:20px 22px;box-shadow:var(--menu-shadow);display:flex;flex-direction:column;gap:10px}
+:root[data-tema=gelap] .kartu{background:var(--surface-2)}
+@media(prefers-color-scheme:dark){:root:not([data-tema]) .kartu{background:var(--surface-2)}}
+.kartu .label-grup{font-size:1rem}
+.kartu .besar{font:900 clamp(1.563rem,1.3rem + .8vw,1.953rem)/1.15 var(--sans);color:var(--ink)}
+.kartu .baris-jam{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}
+.kartu .baris-jam span:first-child{font-weight:700;color:var(--ink)}
+.kartu .aksi{margin-top:auto;padding-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:860px){.uji .wrap{grid-template-columns:minmax(0,1fr);transform:translateY(-28px)}}
+
+/* ===== Sekolah Sabat (pola Quarterlies/Lessons Adventech, warna triwulan) ===== */
+.ss-isi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.sampul{display:block;border-radius:4px;box-shadow:var(--sampul-shadow);overflow:hidden;background:var(--konten,var(--aksen-800));transition:transform var(--dur-angkat) var(--ease-angkat),box-shadow var(--dur-angkat) var(--ease-angkat)}
+.sampul:hover{transform:translateY(-4px)}
+.sampul.folio{width:250px;aspect-ratio:250/335}
+.sampul img{display:block;width:100%;height:100%;object-fit:cover}
+.sampul .ganti{display:none;height:100%;padding:18px;color:#FFF;flex-direction:column;justify-content:space-between}
+.sampul.gagal img{display:none}
+.sampul.gagal .ganti{display:flex}
+.sampul .ganti b{font:900 1.563rem/1.1 var(--sans)}
+.sampul .ganti small{font:700 .8rem/1.3 var(--sans);text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+.meta{font:400 1rem/1.4 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-body)}
+.judul-konten{font:900 clamp(1.953rem,1.6rem + 1.2vw,2.441rem)/1.1 var(--sans);margin-top:6px}
+.desk{margin-top:10px;max-width:60ch;font-family:var(--baca)}
+.daftar-nomor{list-style:none;margin:22px 0 24px;padding:0;display:grid;gap:14px}
+.daftar-nomor li{display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:center;gap:8px}
+.daftar-nomor .no{font:700 1.953rem/1 var(--sans);color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.daftar-nomor li.aktif .no{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--konten,var(--btn-bg));color:#FFF;font-size:1.125rem}
+.daftar-nomor a{font:700 1.25rem/1.3 var(--sans);color:var(--konten-teks,var(--link))}
+.daftar-nomor small{display:block;font-size:1rem;color:var(--ink-body)}
+.atribusi{font-size:1rem;color:var(--ink-faint);margin-top:16px}
+.ss{--konten-teks:var(--konten)}
+:root[data-tema=gelap] .ss{--konten-teks:#FFF}
+@media(prefers-color-scheme:dark){:root:not([data-tema]) .ss{--konten-teks:#FFF}}
+@media(max-width:640px){.ss-isi{grid-template-columns:minmax(0,1fr)}.sampul.folio{width:128px}}
+
+/* ===== Seminggu di Kosio ===== */
+.minggu-scene{position:relative;background:var(--bg-soft)}
+.minggu-sticky{position:relative}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:28px}
+.hari{border-radius:8px;padding:16px 14px;background:var(--bg);border:1px solid var(--line);min-height:190px;display:flex;flex-direction:column;gap:10px;transition:transform var(--dur-angkat) var(--ease-angkat),background-color var(--dur-angkat),color var(--dur-angkat)}
+.hari h3{font:900 1.25rem/1.1 var(--sans);color:inherit}
+.hari ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:1rem}
+.hari li b{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.hari .kosong{color:var(--ink-faint);font-size:1rem}
+.hari.aktif{background:var(--btn-bg);color:var(--btn-ink);border-color:transparent;transform:translateY(-4px)}
+.hari.aktif :is(li b,.kosong,li){color:inherit}
+.kini{display:block;margin-top:4px;font:700 .875rem/1 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--label)}
+.hari.aktif .kini{color:inherit}
+.sabat-kolom{border-radius:8px;background:var(--surface-2);position:relative;overflow:hidden;grid-row:span 2}
+.sabat-kolom::after{content:"";position:absolute;inset:0;background:var(--sabat-isi);transform:translateY(calc(100% - var(--terang,18%)));transition:transform .8s var(--ease-angkat)}
+.sabat-panel{grid-column:1 / span 6;border-radius:8px;padding:18px 20px;background:var(--sabat-isi);color:var(--sabat-ink);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;transition:background-color var(--dur-warna),color var(--dur-warna)}
+.sabat-panel h3{font:900 1.563rem/1 var(--sans);margin-right:8px;color:inherit}
+.sabat-panel span b{font-weight:900}
+.grid7[data-aktif="6"] .sabat-panel{background:var(--aksen-800);color:#FFF}
+.lewati{display:inline-block;margin-top:14px;font-size:1rem}
+.lewati:not(:focus){position:absolute;left:-999px}
+@media(min-width:1024px){
+  .minggu-scene.pin{height:210vh}
+  .minggu-scene.pin .minggu-sticky{position:sticky;top:72px;padding-block:24px}
+}
+@media(max-width:1023px){
+  .grid7{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(5vw,12px);gap:12px;padding-bottom:12px;margin-inline:calc(-1*max(5vw,12px));padding-inline:max(5vw,12px);scrollbar-width:thin}
+  .hari{flex:0 0 min(72vw,260px);scroll-snap-align:start}
+  .sabat-kolom{display:none}
+  .sabat-panel{flex:0 0 min(80vw,300px);scroll-snap-align:start;flex-direction:column;grid-column:auto}
+}
+
+/* ===== Warta (bidang Aksen-800) ===== */
+.warta{background:var(--aksen-800);color:#FFF}
+.warta h2,.warta h3{color:#FFF}
+.warta .label-grup{color:var(--aksen-50)}
+.warta a:not(.btn){color:var(--aksen-50)}
+.warta .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.ayat{font:400 clamp(1.25rem,1.1rem + .6vw,1.563rem)/1.55 var(--baca);margin:22px 0 0;max-width:34ch}
+.ayat cite{display:block;font:700 1rem/1.4 var(--sans);font-style:normal;color:var(--aksen-50);margin-top:8px;text-transform:uppercase;letter-spacing:.04em}
+.acara{list-style:none;margin:0;padding:0}
+.acara li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-top:1px solid rgb(255 255 255/.18)}
+.acara li .w{font-weight:700;font-variant-numeric:tabular-nums}
+.acara li .x{color:var(--aksen-50);font-size:1rem;text-align:right}
+.acara .sub{display:block;font:700 1rem/1 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--aksen-50);margin:22px 0 4px;border:0;padding:0}
+.acara .sub:first-child{margin-top:0}
+.tbl-wrap{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:1rem}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.875rem;color:var(--ink-body)}
+td{color:var(--ink)}
+.warta th,.warta td{border-color:rgb(255 255 255/.18);color:#FFF}
+.warta th{color:var(--aksen-50)}
+.warta .aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.unduh{transition:transform var(--dur-angkat) var(--ease-angkat),box-shadow var(--dur-angkat) var(--ease-angkat),background-color var(--dur-hover)}
+.unduh:hover{transform:scale(1.038);box-shadow:var(--ajakan-shadow)}
+@media(max-width:860px){.warta .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Kegiatan (sampul tile Adventech) ===== */
+.keg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
+.keg{display:block;color:inherit}
+.keg:hover{text-decoration:none}
+.keg .sampul{aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#FFF}
+.keg:hover .sampul{transform:translateY(-4px)}
+.keg .sampul b{font:900 3.052rem/1 var(--sans);font-variant-numeric:tabular-nums}
+.keg .sampul small{font:700 1rem/1.2 var(--sans);text-transform:uppercase;letter-spacing:.04em}
+.keg h3{font:700 1.563rem/1.25 var(--sans);margin-top:16px}
+.keg p{margin-top:6px;font-size:1rem;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:860px){.keg-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Matahari terbenam ===== */
+.terbenam{background:var(--bg-soft)}
+.terbenam .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.terbenam tr.next td{background:var(--sabat-isi);color:var(--sabat-ink);font-weight:900}
+.terbenam td:first-child{padding-left:10px}
+.terbenam th:first-child{padding-left:10px}
+.terbenam td:nth-child(n+2),.terbenam th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.terbenam .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Undangan + footer ===== */
+.undang .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between}
+.undang .judul-seksi{max-width:18ch}
+footer{background:var(--aksen-900);color:var(--aksen-50);font-size:1rem}
+footer .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+footer b{color:#FFF;display:block;margin-bottom:6px}
+footer a{color:var(--aksen-50)}
+footer .kaki{grid-column:1/-1;border-top:1px solid rgb(255 255 255/.14);padding-top:18px;font-size:.875rem;color:#B9D9E2}
+@media(max-width:860px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Nav bawah (HP) ===== */
+.navbawah{display:none}
+@media(max-width:767px){
+  body{padding-bottom:72px}
+  .navbawah{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:60;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .navbawah a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;color:var(--ink-body);font-size:.875rem;font-weight:700;min-height:56px}
+  .navbawah a:hover{text-decoration:none}
+  .navbawah a[aria-current]{color:var(--link)}
+  .navbawah svg{width:24px;height:24px}
+}
+
+/* ===== Opsi Baca (pola ReaderOptions Adventech) ===== */
+dialog{border:0;border-radius:6px;padding:0;width:min(400px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:var(--menu-shadow);opacity:1;transform:none;transition:opacity var(--dur-masuk) var(--ease-masuk),transform var(--dur-masuk) var(--ease-masuk),overlay var(--dur-keluar) allow-discrete,display var(--dur-keluar) allow-discrete}
+dialog:not([open]){opacity:0;transform:scale(.95);transition-duration:var(--dur-keluar);transition-timing-function:var(--ease-keluar)}
+@starting-style{dialog[open]{opacity:0;transform:scale(.95)}}
+dialog::backdrop{background:rgb(0 0 0/.25)}
+@media(min-width:768px){dialog{margin:72px max(5vw,12px) auto auto;transform-origin:top right}}
+.ob-kepala{padding:14px 16px;font:700 1rem/1.3 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--label);border-bottom:1px solid var(--line)}
+.segmen{display:flex;border-bottom:1px solid var(--line)}
+.segmen button{flex:1 1 0;min-height:48px;padding:0 8px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--ink-body);font:400 1rem/1 var(--sans);cursor:pointer;transition:background-color var(--dur-hover)}
+.segmen button:last-child{border-right:0}
+.segmen button:hover{background:var(--bg-soft)}
+.segmen button[aria-pressed=true]{background:var(--surface-2);color:var(--ink);font-weight:700}
+.segmen .s-sepia{font-family:var(--serif)}
+.ukuran{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ukuran span{color:var(--ink-body);user-select:none}
+.ukuran .kecil{font-size:.875rem}
+.ukuran .besar{font-size:1.25rem;font-weight:700}
+.ukuran input{flex:1 1 auto;accent-color:var(--primer);min-height:32px}
+.ob-kaki{display:flex;justify-content:flex-end;padding:12px 16px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-gerak] *,:root[data-gerak] *::before,:root[data-gerak] *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#utama">Lewati ke isi utama</a>
+
+<header class="hdr" id="hdr">
+  <a class="lock" href="#utama" aria-label="GMAHK Jemaat Kosio, beranda">
+    <span class="mark" aria-hidden="true">logo</span>
+    <span><span>Gereja Masehi Advent Hari Ketujuh</span><span>Jemaat Kosio</span></span>
+  </a>
+  <nav class="nav" aria-label="Utama">
+    <a href="#uji">Kunjungi</a><a href="#minggu">Ibadah</a><a href="#sekolah-sabat">Sekolah Sabat</a><a href="#kegiatan">Kegiatan</a><a href="#warta">Warta</a>
+  </nav>
+  <button class="aa" id="bukaBaca" type="button" aria-haspopup="dialog" aria-label="Opsi baca" title="Opsi baca">Aa</button>
+  <a class="btn btn-utama" href="#uji">Rencanakan kunjungan</a>
+</header>
+
+<main id="utama">
+  <section class="langit" id="langit" data-keadaan="siang" aria-labelledby="judul">
+    <div class="bintang" id="bintang" aria-hidden="true"></div>
+    <div class="matahari" aria-hidden="true"></div>
+    <div class="langit-isi">
+      <p class="sapa" id="sapa">Selamat datang.</p>
+      <h1 class="hero" id="judul">Ada tempat untuk Anda di hari Sabat.</h1>
+      <p class="mundur" id="mundur"><span class="titik" id="titik" aria-hidden="true"></span><span id="mundurTeks">Sabat dimulai Jumat saat matahari terbenam.</span></p>
+    </div>
+    <svg class="bukit" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path style="fill:var(--h1)" d="M0 150 C 180 90 330 120 470 100 C 640 76 760 130 900 108 C 1060 84 1220 60 1440 110 L1440 360 L0 360Z"/>
+      <path style="fill:var(--h2)" d="M0 210 C 140 170 280 200 420 176 C 560 152 700 200 840 186 C 1000 170 1140 140 1300 160 C 1370 168 1410 176 1440 182 L1440 360 L0 360Z"/>
+      <path style="fill:var(--h3)" d="M0 262 C 160 236 300 258 470 240 C 620 224 760 250 900 246 C 1060 242 1220 226 1440 246 L1440 360 L0 360Z"/>
+      <g class="gereja">
+      <g style="fill:var(--h4)">
+        <polygon points="870,250 935,206 1000,250"/>
+        <rect x="878" y="248" width="114" height="80"/>
+        <rect x="918" y="168" width="34" height="84"/>
+        <polygon points="914,170 935,146 956,170"/>
+        <rect x="933" y="118" width="4" height="30"/>
+        <rect x="925" y="126" width="20" height="4"/>
+      </g>
+      <g style="fill:var(--win)">
+        <rect x="924" y="290" width="22" height="38" rx="11"/>
+        <rect x="892" y="268" width="14" height="22" rx="7"/>
+        <rect x="964" y="268" width="14" height="22" rx="7"/>
+        <rect x="929" y="186" width="12" height="18" rx="6"/>
+      </g>
+      </g>
+      <path style="fill:var(--h4)" d="M0 300 C 200 286 380 300 560 292 C 760 284 980 300 1180 294 C 1300 290 1380 292 1440 296 L1440 360 L0 360Z"/>
+    </svg>
+  </section>
+
+  <section class="band uji" id="uji" aria-label="Informasi kunjungan">
+    <div class="wrap">
+      <article class="kartu">
+        <h2 class="label-grup">Sabat ini</h2>
+        <p class="besar num" id="tglSabat">Sabtu</p>
+        <div class="baris-jam num"><span>09.00</span><span>Sekolah Sabat</span></div>
+        <div class="baris-jam num"><span>10.45</span><span>Ibadah Khotbah</span></div>
+        <div class="baris-jam num"><span>15.00</span><span>Pemuda Advent</span></div>
+      </article>
+      <article class="kartu">
+        <h2 class="label-grup">Lokasi</h2>
+        <p class="besar">Kosio, Sulawesi Utara</p>
+        <p>Alamat lengkap dan pin peta menunggu konfirmasi pengurus.</p>
+        <div class="aksi">
+          <a class="btn btn-utama" id="arah" href="https://www.google.com/maps/dir/?api=1&amp;destination=0.53,123.99" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+            Arah ke gereja</a>
+        </div>
+      </article>
+      <article class="kartu">
+        <h2 class="label-grup">Pertama kali datang?</h2>
+        <p>Kami akan menyambut Anda di pintu, menunjukkan kelas Sekolah Sabat untuk anak, dan duduk bersama Anda bila mau.</p>
+        <div class="aksi">
+          <a class="btn btn-utama" href="#uji">Rencanakan kunjungan
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band ss" id="sekolah-sabat" aria-labelledby="judulSS" style="--konten:#5A2C32">
+    <div class="wrap">
+      <div class="grup-kepala">
+        <h2 class="label-grup" id="judulSS">Sekolah Sabat</h2>
+        <a class="lihat" href="https://sabbath-school.adventech.io/in" target="_blank" rel="noopener">Lihat semua
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></a>
+      </div>
+      <div class="ss-isi">
+        <a class="sampul folio" id="ssSampul" href="https://sabbath-school.adventech.io/in/2026-04" target="_blank" rel="noopener">
+          <img src="https://raw.githubusercontent.com/Adventech/sabbath-school-lessons/stage/src/in/2026-04/cover.png" alt="Sampul pelajaran Sekolah Sabat: Karunia Nubuat" width="250" height="335" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('gagal')">
+          <span class="ganti" aria-hidden="true"><small>Sekolah Sabat Dewasa</small><b>Karunia Nubuat</b><small>Okt · Nov · Des 2026</small></span>
+        </a>
+        <div>
+          <p class="meta">Oktober · November · Desember 2026</p>
+          <h3 class="judul-konten">Karunia Nubuat</h3>
+          <p class="desk">Pedoman Pendalaman Alkitab Sekolah Sabat Dewasa, triwulan IV 2026. Pelajaran dibahas bersama di kelas setiap Sabat pukul 09.15 WITA.</p>
+          <ol class="daftar-nomor" id="ssDaftar"></ol>
+          <a class="btn btn-konten" href="https://sabbath-school.adventech.io/in/2026-04" target="_blank" rel="noopener">Baca di Sabbath School
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Z" clip-rule="evenodd"/><path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 0 0 1.06.053L16.5 4.44v2.81a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0 0 1.5h2.553l-9.056 8.194a.75.75 0 0 0-.053 1.06Z" clip-rule="evenodd"/></svg></a>
+          <p class="atribusi">Pelajaran dan sampul milik penerbitnya, disajikan melalui Adventech. Di situs nanti, data diambil dari API Adventech (bahasa <span lang="en">in</span>) dan diperbarui otomatis setiap triwulan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band minggu-scene" id="minggu" aria-labelledby="judulMinggu">
+    <div class="minggu-sticky">
+      <div class="wrap">
+        <h2 class="label-grup" id="judulMinggu">Seminggu di Kosio</h2>
+        <p class="judul-seksi" style="margin-top:10px;color:var(--ink)">Enam hari bertumbuh bersama. Hari ketujuh beristirahat.</p>
+        <a class="lewati" href="#warta">Lewati jadwal mingguan</a>
+        <div class="grid7" id="grid7" data-aktif="-1"></div>
+        <p class="catatan">Contoh isi. Jadwal, alamat, dan petugas belum dikonfirmasi pengurus.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band warta" id="warta" aria-labelledby="judulWarta">
+    <div class="wrap">
+      <div>
+        <p class="label-grup num" id="wartaTgl">Warta Sabat</p>
+        <h2 class="judul-seksi" id="judulWarta" style="margin-top:10px">Berlindung pada-Nya</h2>
+        <blockquote class="ayat">
+          Allah itu bagi kita tempat perlindungan dan kekuatan, sebagai penolong dalam kesesakan sangat terbukti.
+          <cite>Mazmur 46:2</cite>
+        </blockquote>
+        <div class="aksi">
+          <a class="btn btn-putih unduh" href="#warta">Unduh PDF</a>
+          <a class="btn btn-garis" href="#warta">Bagikan ke WhatsApp</a>
+        </div>
+      </div>
+      <div>
+        <ol class="acara num">
+          <li class="sub">Sekolah Sabat</li>
+          <li><span class="w">09.00</span><span>Lagu pembuka dan doa</span><span class="x">LS 12</span></li>
+          <li><span class="w">09.15</span><span>Pelajaran Sekolah Sabat per kelas</span><span class="x" id="wartaPelajaran">Pelajaran 12</span></li>
+          <li class="sub">Ibadah Khotbah</li>
+          <li><span class="w">10.45</span><span>Lagu pujian jemaat</span><span class="x">LS 86</span></li>
+          <li><span class="w">11.10</span><span>Firman Tuhan</span><span class="x">Mzm 46</span></li>
+          <li><span class="w">11.50</span><span>Persembahan dan lagu penutup</span><span class="x">LS 203</span></li>
+        </ol>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th scope="col">Tugas</th><th scope="col">Petugas</th></tr></thead>
+            <tbody>
+              <tr><td>Khotbah</td><td>Pdt. Yohanes K.</td></tr>
+              <tr><td>Pemimpin Sekolah Sabat</td><td>Ester M.</td></tr>
+              <tr><td>Diakon</td><td>Daniel W., Maria T.</td></tr>
+              <tr><td>Musik</td><td>Grup pemuda</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="kegiatan" aria-labelledby="judulKegiatan">
+    <div class="wrap">
+      <div class="grup-kepala">
+        <h2 class="label-grup" id="judulKegiatan">Kegiatan mendatang</h2>
+        <a class="lihat" href="#kegiatan">Lihat semua
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></a>
+      </div>
+      <div class="keg-grid">
+        <a class="keg" href="#kegiatan"><span class="sampul" style="--konten:#2F557F" aria-hidden="true"><b>27</b><small>Desember</small></span><h3>Kebaktian Kebangunan Rohani akhir tahun</h3><p>Minggu · 18.30 WITA · Gedung gereja</p></a>
+        <a class="keg" href="#kegiatan"><span class="sampul" style="--konten:#00506B" aria-hidden="true"><b>03</b><small>Januari</small></span><h3>Bakti sosial Dorkas untuk lansia di sekitar Kosio</h3><p>Minggu · 08.00 WITA · Titik kumpul gereja</p></a>
+        <a class="keg" href="#kegiatan"><span class="sampul" style="--konten:#2E5797" aria-hidden="true"><b>15</b><small>Januari</small></span><h3>Kemah Pathfinder untuk usia 10–15 tahun</h3><p>Jumat–Minggu · Lokasi diumumkan</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band terbenam" id="terbenam" aria-labelledby="judulTerbenam">
+    <div class="wrap">
+      <div>
+        <h2 class="label-grup" id="judulTerbenam">Matahari terbenam bulan ini</h2>
+        <p class="lead">Sabat dimulai saat matahari terbenam hari Jumat dan berakhir saat matahari terbenam hari Sabtu. Waktu dihitung untuk titik gereja.</p>
+        <p class="catatan">Perhitungan algoritma NOAA untuk koordinat contoh 0,53° LU, 123,99° BT. Perkiraan, selisih sekitar 1 menit.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">Hari</th><th scope="col">Terbit</th><th scope="col">Terbenam</th></tr></thead>
+          <tbody id="tblTerbenam"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="band undang" aria-labelledby="judulUndang">
+    <div class="wrap">
+      <div>
+        <h2 class="judul-seksi" id="judulUndang">Anda diundang, apa pun latar belakang Anda.</h2>
+        <p class="lead">Datanglah sebagaimana adanya. Kami akan senang mengenal Anda dan berdoa bersama Anda.</p>
+      </div>
+      <a class="btn btn-utama btn-ajakan" href="#uji">Rencanakan kunjungan</a>
+    </div>
+  </section>
+</main>
+
+<footer class="band" id="footer">
+  <div class="wrap">
+    <div><b>GMAHK Jemaat Kosio</b>Kosio, Sulawesi Utara<br>Alamat lengkap menyusul</div>
+    <div><b>Ibadah Sabat</b><span class="num">09.00 Sekolah Sabat<br>10.45 Ibadah Khotbah</span></div>
+    <div><b>Jemaat</b><a href="#warta">Warta</a><br><a href="#sekolah-sabat">Sekolah Sabat</a><br><a href="#terbenam">Matahari terbenam</a></div>
+    <div><b>Lainnya</b><a href="#uji">Persembahan</a><br><a href="#uji">Privasi</a><br><a href="#uji">Portal pengurus</a></div>
+    <p class="kaki">Desain mengikuti bahasa visual Adventech (aplikasi Sabbath School). Pelajaran Sekolah Sabat disajikan melalui Adventech.</p>
+  </div>
+</footer>
+
+<div class="sim" role="group" aria-label="Simulasi waktu (khusus prototipe)">
+  <label for="simWaktu">Pratinjau waktu</label>
+  <input type="range" id="simWaktu" min="0" max="10079" step="15" value="0">
+  <output id="simLabel" for="simWaktu">Waktu nyata</output>
+  <button type="button" id="simReset">Sekarang</button>
+</div>
+
+<nav class="navbawah" aria-label="Navigasi bawah">
+  <a href="#utama" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>Beranda</a>
+  <a href="#minggu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>Ibadah</a>
+  <a href="#warta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z"/></svg>Warta</a>
+  <a href="#footer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>Menu</a>
+</nav>
+
+<dialog id="opsiBaca" aria-labelledby="judulOB">
+  <p class="ob-kepala" id="judulOB">Opsi baca</p>
+  <div class="segmen" role="group" aria-label="Tema">
+    <button type="button" data-tema="terang">Terang</button>
+    <button type="button" data-tema="sepia" class="s-sepia">Sepia</button>
+    <button type="button" data-tema="gelap">Gelap</button>
+    <button type="button" data-tema="otomatis">Otomatis</button>
+  </div>
+  <div class="segmen" role="group" aria-label="Huruf bacaan">
+    <button type="button" data-huruf="serif" style="font-family:var(--serif)">PT Serif</button>
+    <button type="button" data-huruf="lato">Lato</button>
+  </div>
+  <div class="ukuran">
+    <span class="kecil" aria-hidden="true">Aa</span>
+    <input type="range" id="ukuran" min="1" max="5" step="1" value="2" aria-label="Ukuran teks" aria-valuetext="100%">
+    <span class="besar" aria-hidden="true">Aa</span>
+  </div>
+  <div class="segmen" role="group" aria-label="Aksesibilitas">
+    <button type="button" id="tKontras" aria-pressed="false">Kontras tinggi</button>
+    <button type="button" id="tGerak" aria-pressed="false">Kurangi gerak</button>
+  </div>
+  <div class="ob-kaki"><button type="button" class="btn btn-utama" id="tutupBaca">Selesai</button></div>
+</dialog>
+
+<script>
+{
+  const LAT = 0.53, LON = 123.99;            /* koordinat contoh (GeoNames), ganti dengan pin gereja */
+  const WITA = 8 * 3600000;
+  const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabat"];
+  const HARI_KAL = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const rad = Math.PI / 180;
+
+  /* Persamaan matahari terbit/terbenam (NOAA/Wikipedia), hasil dalam ms UTC */
+  function matahari(y, m, d) {
+    const jDate = Date.UTC(y, m, d, 12) / 86400000 + 2440587.5;
+    const n = Math.round(jDate - 2451545.0 + 0.0008);
+    const jStar = n - LON / 360;
+    const M = (357.5291 + 0.98560028 * jStar) % 360;
+    const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+    const lam = (M + C + 180 + 102.9372) % 360;
+    const jT = 2451545.0 + jStar + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+    const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.4397 * rad));
+    const cosH = (Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * Math.sin(dec)) / (Math.cos(LAT * rad) * Math.cos(dec));
+    const H = Math.acos(Math.max(-1, Math.min(1, cosH))) / rad;
+    const toMs = j => (j - 2440587.5) * 86400000;
+    return { terbit: toMs(jT - H / 360), terbenam: toMs(jT + H / 360) };
+  }
+
+  /* Bagian tanggal WITA dari ms UTC */
+  function wita(ms) {
+    const t = new Date(ms + WITA);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth(), d: t.getUTCDate(), dow: t.getUTCDay(), h: t.getUTCHours(), min: t.getUTCMinutes() };
+  }
+  const jam = ms => { const w = wita(ms); return String(w.h).padStart(2, "0") + "." + String(w.min).padStart(2, "0"); };
+  const tanggal = ms => { const w = wita(ms); return HARI_KAL[w.dow] + ", " + w.d + " " + BULAN[w.m]; };
+  const tambahHari = (ms, n) => ms + n * 86400000;
+
+  function statusSabat(now) {
+    const w = wita(now);
+    const hariIni = matahari(w.y, w.m, w.d);
+    if (w.dow === 5 && now >= hariIni.terbenam) {
+      const b = wita(tambahHari(now, 1)); return { sabat: true, akhir: matahari(b.y, b.m, b.d).terbenam };
+    }
+    if (w.dow === 6 && now < hariIni.terbenam) return { sabat: true, akhir: hariIni.terbenam };
+    let selisih = (5 - w.dow + 7) % 7;
+    if (w.dow === 6) selisih = 6;
+    const j = wita(tambahHari(now, selisih));
+    return { sabat: false, mulai: matahari(j.y, j.m, j.d).terbenam };
+  }
+
+  function keadaanLangit(now) {
+    const w = wita(now), s = matahari(w.y, w.m, w.d), mnt = 60000;
+    if (now >= s.terbit - 30 * mnt && now < s.terbit + 60 * mnt) return { k: "fajar", s };
+    if (now >= s.terbit + 60 * mnt && now < s.terbenam - 90 * mnt) return { k: "siang", s };
+    if (now >= s.terbenam - 90 * mnt && now < s.terbenam + 30 * mnt) return { k: "senja", s };
+    return { k: "malam", s };
+  }
+
+  /* Langit: setiap titik warna adalah token Adventech; bukit = campuran dua token */
+  const T = { a50: "#E3F3F7", a600: "#0096B4", a800: "#00506B", a900: "#002D47", a1000: "#2F557F", sepia: "#FBF0D9", merah: "#F1706B", hitam: "#000000", putih: "#FFFFFF" };
+  function campur(a, b, t) {
+    const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const x = p(a), y = p(b);
+    return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  }
+  const PALET = {
+    fajar: { top: T.a50, bottom: T.sepia, ink: "#1A1A1A", surya: T.merah, h: [campur(T.sepia, T.a1000, .25), campur(T.a50, T.a1000, .6), T.a1000, T.a900], win: T.sepia },
+    siang: { top: T.a600, bottom: T.a50, ink: "#1A1A1A", surya: T.putih, h: [campur(T.a50, T.a600, .35), campur(T.a1000, T.a600, .3), T.a800, T.a900], win: T.a50 },
+    senja: { top: T.merah, bottom: T.sepia, ink: "#1A1A1A", surya: T.sepia, h: [campur(T.merah, T.sepia, .45), campur(T.merah, T.a900, .5), campur(T.a1000, T.a900, .5), T.a900], win: T.sepia },
+    malam: { top: T.a900, bottom: T.a1000, ink: "#FFFFFF", surya: T.a50, h: [campur(T.a1000, T.a900, .35), campur(T.a1000, T.a900, .65), campur(T.a900, T.hitam, .25), campur(T.a900, T.hitam, .5)], win: T.sepia }
+  };
+
+  const langit = document.getElementById("langit");
+  const hdr = document.getElementById("hdr");
+  const fmtSisa = ms => {
+    const t = Math.max(0, Math.round(ms / 60000)), h = Math.floor(t / 1440), j = Math.floor((t % 1440) / 60), m = t % 60;
+    return (h ? h + " hari " : "") + (j ? j + " jam " : "") + m + " menit";
+  };
+
+  function batasTeks() {
+    const L = langit.getBoundingClientRect(), r = document.createRange();
+    let kanan = L.left;
+    ["judul", "mundur"].forEach(id => { r.selectNodeContents(document.getElementById(id)); kanan = Math.max(kanan, r.getBoundingClientRect().right); });
+    const jari = document.querySelector(".matahari").offsetWidth / 2 + 44;
+    return (kanan - L.left + jari) / L.width * 100;
+  }
+  function renderLangit(now) {
+    const { k, s } = keadaanLangit(now), p = PALET[k], st = langit.style;
+    langit.dataset.keadaan = k;
+    st.setProperty("--sky-top", p.top); st.setProperty("--sky-bottom", p.bottom); st.setProperty("--sky-ink", p.ink); st.setProperty("--surya", p.surya);
+    p.h.forEach((c, i) => st.setProperty("--h" + (i + 1), c)); st.setProperty("--win", p.win);
+    document.documentElement.style.setProperty("--sky-ink", p.ink);
+    let prog;
+    if (now >= s.terbit && now <= s.terbenam) prog = (now - s.terbit) / (s.terbenam - s.terbit);
+    else {
+      const kemarin = wita(tambahHari(now, -1)), besok = wita(tambahHari(now, 1));
+      const awal = now > s.terbenam ? s.terbenam : matahari(kemarin.y, kemarin.m, kemarin.d).terbenam;
+      const akhir = now > s.terbenam ? matahari(besok.y, besok.m, besok.d).terbit : s.terbit;
+      prog = (now - awal) / (akhir - awal);
+    }
+    prog = Math.max(0, Math.min(1, prog));
+    const hp = matchMedia("(max-width: 767px)").matches;
+    /* Desktop: lintasan dimulai di kanan teks terlebar, jadi matahari/bulan tidak pernah menimpa judul. */
+    const kiri = hp ? 74 : Math.min(80, batasTeks());
+    st.setProperty("--sx", (hp ? 74 + prog * 16 : kiri + prog * (95 - kiri)).toFixed(2) + "%");
+    st.setProperty("--sy", (hp ? 42 - Math.sin(prog * Math.PI) * 14 : 60 - Math.sin(prog * Math.PI) * 42).toFixed(2) + "%");
+
+    const w = wita(now), ss = statusSabat(now);
+    const sapa = ss.sabat ? "Selamat Hari Sabat." : w.h >= 4 && w.h < 10 ? "Selamat pagi." : w.h < 15 && w.h >= 10 ? "Selamat siang." : w.h < 18 && w.h >= 15 ? "Selamat sore." : "Selamat malam.";
+    document.getElementById("sapa").textContent = sapa;
+    document.getElementById("titik").classList.toggle("hidup", ss.sabat);
+    document.getElementById("mundurTeks").innerHTML = ss.sabat
+      ? "Sabat sedang berlangsung. Berakhir pukul <b class=\"num\">" + jam(ss.akhir) + " WITA</b>."
+      : "Sabat dimulai dalam <b class=\"num\">" + fmtSisa(ss.mulai - now) + "</b>. Matahari terbenam " + tanggal(ss.mulai) + " pukul <b class=\"num\">" + jam(ss.mulai) + " WITA</b>.";
+
+    const sabMs = ss.sabat ? ss.akhir : tambahHari(ss.mulai, 1), sab = wita(sabMs);
+    document.getElementById("tglSabat").textContent = "Sabtu, " + sab.d + " " + BULAN[sab.m];
+    document.getElementById("wartaTgl").textContent = "Warta Sabat · " + sab.d + " " + BULAN[sab.m] + " " + sab.y;
+    renderSS(sab);
+    renderMinggu(now, ss);
+  }
+
+  /* Sekolah Sabat: metadata asli triwulan IV 2026 bahasa `in` (Adventech/sabbath-school-lessons, src/in/2026-04).
+     Di situs, data ini diambil dari API Adventech; di prototipe disalin sebagian. */
+  const SS = [
+    { no: 11, judul: "Manifestasi Nubuat di Saat-Saat Krusial", mulai: [2026, 11, 5], akhir: [2026, 11, 11] },
+    { no: 12, judul: "Wahyu Nubuat Akhir Zaman", mulai: [2026, 11, 12], akhir: [2026, 11, 18] },
+    { no: 13, judul: "Berkat-Berkat dari Firman Nubuat", mulai: [2026, 11, 19], akhir: [2026, 11, 25] }
+  ];
+  const bln3 = m => BULAN[m].slice(0, 3);
+  let ssKunci = "";
+  function renderSS(sab) {
+    /* Pelajaran yang dibahas pada Sabat ini = pelajaran yang berakhir sehari sebelumnya (Jumat). */
+    const jumat = Date.UTC(sab.y, sab.m, sab.d - 1);
+    let i = SS.findIndex(l => Date.UTC(...l.akhir) === jumat);
+    if (i < 0) i = jumat < Date.UTC(...SS[0].akhir) ? 0 : SS.length - 1;
+    const kunci = i + ":" + sab.d;
+    if (kunci === ssKunci) return; ssKunci = kunci;
+    const tampil = SS.slice(i, i + 2);
+    document.getElementById("ssDaftar").innerHTML = tampil.map((l, k) =>
+      "<li" + (k === 0 ? " class=\"aktif\"" : "") + "><span class=\"no\" aria-hidden=\"true\">" + l.no + "</span><span><a href=\"https://sabbath-school.adventech.io/in/2026-04/" + l.no + "\" target=\"_blank\" rel=\"noopener\">" + l.judul + "</a><small>" +
+      l.mulai[2] + "–" + l.akhir[2] + " " + bln3(l.akhir[1]) + (k === 0 ? " · dibahas Sabat " + sab.d + " " + bln3(sab.m) : "") + "</small></span></li>").join("");
+    document.getElementById("wartaPelajaran").textContent = "Pelajaran " + tampil[0].no;
+  }
+
+  /* Seminggu di Kosio */
+  const JADWAL = [
+    [["16.00", "Latihan Pathfinder"]],
+    [],
+    [["18.30", "Kelompok Kecil per wilayah"]],
+    [["18.30", "Ibadah doa tengah minggu"]],
+    [["18.30", "Latihan paduan suara"]],
+    [["sore", "Vesper, menyambut Sabat"]]
+  ];
+  const grid = document.getElementById("grid7");
+  let hariKini = -1;
+  function renderMinggu(now, ss) {
+    const w = wita(now), kini = ss.sabat ? 6 : w.dow;
+    if (kini === hariKini && grid.childElementCount) return;
+    hariKini = kini;
+    const besokSab = wita(tambahHari(ss.sabat ? now : ss.mulai, ss.sabat ? 0 : 1));
+    const sab = ss.sabat ? ss.akhir : matahari(besokSab.y, besokSab.m, besokSab.d).terbenam;
+    let html = "";
+    for (let i = 0; i < 6; i++) {
+      const isi = JADWAL[i].length
+        ? "<ul>" + JADWAL[i].map(a => "<li><b>" + a[0] + "</b>" + a[1] + "</li>").join("") + "</ul>"
+        : "<p class=\"kosong\">Tidak ada kegiatan rutin</p>";
+      html += "<article class=\"hari\" data-i=\"" + i + "\"><h3>" + HARI[i] + (i === kini ? "<span class=\"kini\">Hari ini</span>" : "") + "</h3>" + isi + "</article>";
+    }
+    html += "<div class=\"sabat-kolom\" aria-hidden=\"true\"></div>";
+    html += "<article class=\"sabat-panel num\"><h3>Sabat" + (kini === 6 ? "<span class=\"kini\" style=\"color:inherit\">Hari ini</span>" : "") + "</h3><span><b>09.00</b> Sekolah Sabat</span><span><b>10.45</b> Ibadah Khotbah</span><span><b>15.00</b> Pemuda Advent</span><span><b>" + jam(sab) + "</b> Penutupan Sabat</span></article>";
+    grid.innerHTML = html;
+    sorot();
+    if (!desktop.matches) {
+      const el = kini === 6 ? grid.querySelector(".sabat-panel") : grid.querySelector(".hari[data-i=\"" + kini + "\"]");
+      if (el) grid.scrollLeft = el.offsetLeft - grid.offsetLeft - parseFloat(getComputedStyle(grid).scrollPaddingLeft || "0");
+    }
+  }
+
+  /* Sorotan adegan pinned (desktop, bila gerak diizinkan dan teks tidak diperbesar) */
+  const scene = document.getElementById("minggu");
+  const root = document.documentElement;
+  const gerakOk = () => !matchMedia("(prefers-reduced-motion: reduce)").matches && !root.hasAttribute("data-gerak") && !["125", "150"].includes(root.getAttribute("data-baca"));
+  const desktop = matchMedia("(min-width: 1024px)");
+  function aturPin() { scene.classList.toggle("pin", desktop.matches && gerakOk()); sorot(); }
+  function sorot() {
+    let aktif;
+    if (scene.classList.contains("pin")) {
+      const r = scene.getBoundingClientRect(), jarak = r.height - innerHeight;
+      const prog = Math.max(0, Math.min(1, -r.top / Math.max(1, jarak)));
+      aktif = Math.min(6, Math.floor(prog * 7));
+    } else aktif = hariKini;
+    grid.dataset.aktif = aktif;
+    grid.querySelectorAll(".hari").forEach(el => el.classList.toggle("aktif", Number(el.dataset.i) === aktif));
+    const kolom = grid.querySelector(".sabat-kolom");
+    if (kolom) kolom.style.setProperty("--terang", aktif === 6 || !scene.classList.contains("pin") ? "100%" : (18 + aktif * 8) + "%");
+  }
+  let antre = false;
+  addEventListener("scroll", () => {
+    if (antre) return; antre = true;
+    requestAnimationFrame(() => { antre = false; hdr.classList.toggle("solid", scrollY > 24); if (scene.classList.contains("pin")) sorot(); });
+  }, { passive: true });
+  desktop.addEventListener("change", aturPin);
+
+  /* Tabel matahari terbenam bulan berjalan (WITA) */
+  function renderTabel(now) {
+    const w = wita(now), ss = statusSabat(now), next = wita(ss.sabat ? now : ss.mulai);
+    const hariDlmBulan = new Date(Date.UTC(w.y, w.m + 1, 0)).getUTCDate();
+    let rows = "";
+    for (let d = 1; d <= hariDlmBulan; d++) {
+      const dow = new Date(Date.UTC(w.y, w.m, d)).getUTCDay();
+      if (dow !== 5 && dow !== 6) continue;
+      const s = matahari(w.y, w.m, d);
+      const isNext = d === next.d && w.m === next.m && dow === 5;
+      rows += "<tr" + (isNext ? " class=\"next\"" : "") + "><td>" + HARI_KAL[dow] + ", " + d + " " + bln3(w.m) + "</td><td>" + jam(s.terbit) + "</td><td>" + jam(s.terbenam) + "</td></tr>";
+    }
+    document.getElementById("tblTerbenam").innerHTML = rows;
+  }
+
+  /* Bintang (posisi tetap, tanpa acak tiap muat) */
+  const bintang = document.getElementById("bintang");
+  let bh = "";
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 37 + 11) % 100, y = (i * 53 + 7) % 92, dl = (i * 0.7) % 5;
+    bh += "<i style=\"left:" + x + "%;top:" + y + "%;animation-delay:" + dl.toFixed(1) + "s\"></i>";
+  }
+  bintang.innerHTML = bh;
+
+  /* Simulasi waktu (khusus prototipe): slider menit sejak Minggu 00.00 WITA minggu ini */
+  const sim = document.getElementById("simWaktu"), simLabel = document.getElementById("simLabel");
+  let simAktif = false;
+  function awalMinggu(now) { const w = wita(now); return Date.UTC(w.y, w.m, w.d) - WITA - w.dow * 86400000; }
+  function waktu() { return simAktif ? awalMinggu(Date.now()) + Number(sim.value) * 60000 : Date.now(); }
+  function segarkan() {
+    const now = waktu();
+    renderLangit(now);
+    renderTabel(now);
+    simLabel.textContent = simAktif ? HARI_KAL[wita(now).dow] + " " + jam(now) + " WITA" : "Waktu nyata";
+  }
+  sim.value = Math.floor((Date.now() - awalMinggu(Date.now())) / 60000);
+  sim.addEventListener("input", () => { simAktif = true; segarkan(); });
+  document.getElementById("simReset").addEventListener("click", () => {
+    simAktif = false; sim.value = Math.floor((Date.now() - awalMinggu(Date.now())) / 60000); segarkan();
+  });
+  setInterval(() => { if (!simAktif) segarkan(); }, 60000);
+  if (document.fonts) document.fonts.ready.then(segarkan);
+  let tundaUkur;
+  addEventListener("resize", () => { clearTimeout(tundaUkur); tundaUkur = setTimeout(segarkan, 150); });
+
+  /* Opsi Baca (pola ReaderOptions Adventech + kontras & gerak) */
+  const dlg = document.getElementById("opsiBaca"), ukuran = document.getElementById("ukuran");
+  const SKALA = { 1: "90", 2: "", 3: "112", 4: "125", 5: "150" }, TEKS = { 1: "90%", 2: "100%", 3: "112,5%", 4: "125%", 5: "150%" };
+  const pref = (() => { try { return JSON.parse(localStorage.getItem("kosio-opsi-baca") || "{}"); } catch (e) { return {}; } })();
+  pref.tema = pref.tema || "otomatis"; pref.huruf = pref.huruf || "serif"; pref.ukuran = Number(pref.ukuran) || 2;
+  function terapkan() {
+    pref.tema !== "otomatis" ? root.setAttribute("data-tema", pref.tema) : root.removeAttribute("data-tema");
+    pref.huruf === "lato" ? root.setAttribute("data-huruf", "lato") : root.removeAttribute("data-huruf");
+    SKALA[pref.ukuran] ? root.setAttribute("data-baca", SKALA[pref.ukuran]) : root.removeAttribute("data-baca");
+    pref.kontras ? root.setAttribute("data-kontras", "") : root.removeAttribute("data-kontras");
+    pref.gerak ? root.setAttribute("data-gerak", "kurang") : root.removeAttribute("data-gerak");
+    dlg.querySelectorAll("[data-tema]").forEach(b => b.setAttribute("aria-pressed", String(pref.tema === b.dataset.tema)));
+    dlg.querySelectorAll("[data-huruf]").forEach(b => b.setAttribute("aria-pressed", String(pref.huruf === b.dataset.huruf)));
+    ukuran.value = pref.ukuran; ukuran.setAttribute("aria-valuetext", TEKS[pref.ukuran]);
+    document.getElementById("tKontras").setAttribute("aria-pressed", String(!!pref.kontras));
+    document.getElementById("tGerak").setAttribute("aria-pressed", String(!!pref.gerak));
+    try { localStorage.setItem("kosio-opsi-baca", JSON.stringify(pref)); } catch (e) {}
+    aturPin();
+  }
+  dlg.querySelectorAll("[data-tema]").forEach(b => b.addEventListener("click", () => { pref.tema = b.dataset.tema; terapkan(); }));
+  dlg.querySelectorAll("[data-huruf]").forEach(b => b.addEventListener("click", () => { pref.huruf = b.dataset.huruf; terapkan(); }));
+  ukuran.addEventListener("input", () => { pref.ukuran = Number(ukuran.value); terapkan(); segarkan(); });
+  document.getElementById("tKontras").addEventListener("click", () => { pref.kontras = !pref.kontras; terapkan(); });
+  document.getElementById("tGerak").addEventListener("click", () => { pref.gerak = !pref.gerak; terapkan(); });
+  document.getElementById("bukaBaca").addEventListener("click", () => dlg.showModal());
+  document.getElementById("tutupBaca").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+  terapkan();
+  segarkan();
+}
+</script>
+</body>
+</html>
