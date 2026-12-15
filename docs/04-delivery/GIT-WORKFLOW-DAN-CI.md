@@ -19,7 +19,7 @@ Conventional Commits dalam Bahasa Indonesia:
 ```text
 feat(warta): wizard siapkan Sabat langkah 1–3
 fix(langit): keadaan senja salah di zona perangkat non-WITA
-docs(adr): ADR-013 pencarian dengan tsvector
+docs(adr): ADR-014 Supabase tanpa Docker lokal
 chore(deps): perbarui next 16.5.2
 test(rls): pastoral hanya terbaca hak pastoral.lihat
 ```
@@ -48,6 +48,13 @@ job database:
 job lighthouse (hanya PR ke main):
   lighthouse-ci pada /, /kunjungi, /warta/<contoh>: performa, a11y, SEO ≥ 90
 ```
+
+Catatan implementasi (KOS-003):
+
+- Job aplikasi juga menjalankan `format:cek`, `cek:src`, dan `cek:bundle` (`scripts/pindai-bundle.mjs`). Smoke Playwright memakai 360px (HP) dan 1440px (desktop).
+- Job database sudah ada, tetapi melewati langkahnya sampai `supabase/config.toml` dibuat di KOS-008. Karena pengembang tidak memakai Docker, **CI adalah satu-satunya tempat pgTAP dijalankan** (runner GitHub punya Docker).
+- Job Lighthouse belum dibuat; ditambahkan bersama audit performa (KOS-117) sebelum PR pertama ke `main`.
+- Action dikunci ke SHA commit, dengan versi di komentar.
 
 Semua job harus hijau sebelum merge. Tidak ada test yang di-*skip* untuk "mengejar hijau".
 
