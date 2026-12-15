@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prototipe GMAHK Kosio (berbasis Adventech)</title>
+<meta name="claude:search" content="Prototipe desain beranda website gereja GMAHK Jemaat Kosio, dibangun di atas bahasa visual Adventech seperti aplikasi Sabbath School. Hero langit yang berubah mengikuti posisi matahari, hitung mundur Sabat, kartu pelajaran Sekolah Sabat, jadwal seminggu, warta, kegiatan, dan tabel matahari terbenam. Pengunjung bisa menggeser waktu simulasi dan mengatur Opsi Baca: tema terang, sepia, gelap, huruf, dan ukuran teks. Semua isi jemaat adalah contoh.">
 <meta name="description" content="Prototipe arah visual website GMAHK Jemaat Kosio berbasis bahasa visual Adventech: Lato, biru Adventech, sampul Sekolah Sabat, Opsi Baca, dan hero Langit Kosio yang mengikuti matahari.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,9 +55,9 @@
   color-scheme:light;
 }
 /* Tema Gelap (Adventech: hitam murni, tombol putih) */
-:root[data-tema=gelap]{color-scheme:dark;--bg:#000;--bg-soft:#000;--surface-2:#1A1A1A;--ink:#FFF;--ink-body:#EFEFEF;--ink-faint:#8F8E94;--line:rgb(255 255 255/.12);--link:#94BDFD;--label:#94BDFD;--btn-bg:#FFF;--btn-ink:#000;--btn-hover:#E3F3F7;--sabat-isi:var(--aksen-800);--sabat-ink:#FFF;--sampul-shadow:0 10px 15px -3px rgb(0 0 0/.6);--menu-shadow:0 10px 15px -3px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.12)}
+:root[data-tema=gelap],:root[data-theme=dark]:not([data-tema]){color-scheme:dark;--bg:#000;--bg-soft:#000;--surface-2:#1A1A1A;--ink:#FFF;--ink-body:#EFEFEF;--ink-faint:#8F8E94;--line:rgb(255 255 255/.12);--link:#94BDFD;--label:#94BDFD;--btn-bg:#FFF;--btn-ink:#000;--btn-hover:#E3F3F7;--sabat-isi:var(--aksen-800);--sabat-ink:#FFF;--sampul-shadow:0 10px 15px -3px rgb(0 0 0/.6);--menu-shadow:0 10px 15px -3px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.12)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-tema]){color-scheme:dark;--bg:#000;--bg-soft:#000;--surface-2:#1A1A1A;--ink:#FFF;--ink-body:#EFEFEF;--ink-faint:#8F8E94;--line:rgb(255 255 255/.12);--link:#94BDFD;--label:#94BDFD;--btn-bg:#FFF;--btn-ink:#000;--btn-hover:#E3F3F7;--sabat-isi:var(--aksen-800);--sabat-ink:#FFF;--sampul-shadow:0 10px 15px -3px rgb(0 0 0/.6);--menu-shadow:0 10px 15px -3px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.12)}
+  :root:not([data-tema]):not([data-theme=light]){color-scheme:dark;--bg:#000;--bg-soft:#000;--surface-2:#1A1A1A;--ink:#FFF;--ink-body:#EFEFEF;--ink-faint:#8F8E94;--line:rgb(255 255 255/.12);--link:#94BDFD;--label:#94BDFD;--btn-bg:#FFF;--btn-ink:#000;--btn-hover:#E3F3F7;--sabat-isi:var(--aksen-800);--sabat-ink:#FFF;--sampul-shadow:0 10px 15px -3px rgb(0 0 0/.6);--menu-shadow:0 10px 15px -3px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.12)}
 }
 /* Tema Sepia (Adventech reader) */
 :root[data-tema=sepia]{--bg:#FBF0D9;--bg-soft:#F6E8CB;--surface-2:#F3E4C4;--ink:#1A1A1A;--ink-body:#383838;--ink-faint:#606060;--line:#E6D5B3}
@@ -156,8 +157,8 @@ p{margin:0}
 .uji{padding-block:0 8px;margin-top:-1px}
 .uji .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;transform:translateY(-36px)}
 .kartu{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:20px 22px;box-shadow:var(--menu-shadow);display:flex;flex-direction:column;gap:10px}
-:root[data-tema=gelap] .kartu{background:var(--surface-2)}
-@media(prefers-color-scheme:dark){:root:not([data-tema]) .kartu{background:var(--surface-2)}}
+:root[data-tema=gelap] .kartu,:root[data-theme=dark]:not([data-tema]) .kartu{background:var(--surface-2)}
+@media(prefers-color-scheme:dark){:root:not([data-tema]):not([data-theme=light]) .kartu{background:var(--surface-2)}}
 .kartu .label-grup{font-size:1rem}
 .kartu .besar{font:900 clamp(1.563rem,1.3rem + .8vw,1.953rem)/1.15 var(--sans);color:var(--ink)}
 .kartu .baris-jam{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}
@@ -187,8 +188,8 @@ p{margin:0}
 .daftar-nomor small{display:block;font-size:1rem;color:var(--ink-body)}
 .atribusi{font-size:1rem;color:var(--ink-faint);margin-top:16px}
 .ss{--konten-teks:var(--konten)}
-:root[data-tema=gelap] .ss{--konten-teks:#FFF}
-@media(prefers-color-scheme:dark){:root:not([data-tema]) .ss{--konten-teks:#FFF}}
+:root[data-tema=gelap] .ss,:root[data-theme=dark]:not([data-tema]) .ss{--konten-teks:#FFF}
+@media(prefers-color-scheme:dark){:root:not([data-tema]):not([data-theme=light]) .ss{--konten-teks:#FFF}}
 @media(max-width:640px){.ss-isi{grid-template-columns:minmax(0,1fr)}.sampul.folio{width:128px}}
 
 /* ===== Seminggu di Kosio ===== */
@@ -244,6 +245,7 @@ th{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.875r
 td{color:var(--ink)}
 .warta th,.warta td{border-color:rgb(255 255 255/.18);color:#FFF}
 .warta th{color:var(--aksen-50)}
+.warta .catatan{color:#B9D9E2;font-size:.875rem}
 .warta .aksi{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
 .unduh{transition:transform var(--dur-angkat) var(--ease-angkat),box-shadow var(--dur-angkat) var(--ease-angkat),background-color var(--dur-hover)}
 .unduh:hover{transform:scale(1.038);box-shadow:var(--ajakan-shadow)}
@@ -465,6 +467,7 @@ dialog::backdrop{background:rgb(0 0 0/.25)}
             </tbody>
           </table>
         </div>
+        <p class="catatan">Contoh isi: tata ibadah, nomor lagu, dan nama petugas di atas fiktif.</p>
       </div>
     </div>
   </section>
@@ -517,7 +520,7 @@ dialog::backdrop{background:rgb(0 0 0/.25)}
     <div><b>Ibadah Sabat</b><span class="num">09.00 Sekolah Sabat<br>10.45 Ibadah Khotbah</span></div>
     <div><b>Jemaat</b><a href="#warta">Warta</a><br><a href="#sekolah-sabat">Sekolah Sabat</a><br><a href="#terbenam">Matahari terbenam</a></div>
     <div><b>Lainnya</b><a href="#uji">Persembahan</a><br><a href="#uji">Privasi</a><br><a href="#uji">Portal pengurus</a></div>
-    <p class="kaki">Desain mengikuti bahasa visual Adventech (aplikasi Sabbath School). Pelajaran Sekolah Sabat disajikan melalui Adventech.</p>
+    <p class="kaki">Prototipe desain, bukan situs resmi jemaat; semua isi adalah contoh. Desain mengikuti bahasa visual Adventech (aplikasi Sabbath School). Pelajaran Sekolah Sabat disajikan melalui Adventech.</p>
   </div>
 </footer>
 
