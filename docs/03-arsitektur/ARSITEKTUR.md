@@ -83,6 +83,7 @@ Satu aplikasi di root (bukan monorepo). Lebih sederhana untuk relawan.
 │  │  │     ├─ siapkan-sabat/      wizard warta
 │  │  │     ├─ media/ staf/ hak-akses/ audit/ pengaturan/
 │  │  ├─ api/                      form publik, unduhan, webhook, cron
+│  │  ├─ katalog/page.katalog.tsx   katalog komponen (pengganti Storybook); hanya build non-produksi
 │  │  ├─ kalender.ics/route.ts
 │  │  ├─ sitemap.ts  robots.ts  manifest.ts  opengraph-image.tsx
 │  ├─ components/

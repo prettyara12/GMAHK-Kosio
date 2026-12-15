@@ -188,6 +188,8 @@ html[data-tema="gelap"] { --color-bg: #000000; --color-ink: #FFFFFF; --color-pri
 
 ## 5. Komponen
 
+**Katalog:** semua komponen dan state-nya tampil di `/katalog` (lokal, CI, dan Vercel Preview; tidak ikut build produksi lewat `pageExtensions` di `next.config.ts`). Test Playwright menjalankan axe di katalog untuk tema Terang, Sepia, dan Gelap, memeriksa target sentuh ≥ 44px, cincin fokus, dan ukuran baca 150% di 360px.
+
 Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang disalin ke repo), lalu diberi gaya dengan token di atas. Setiap komponen interaktif wajib punya state *default, hover, focus-visible, active, disabled, loading, error*.
 
 ### 5.1 Fondasi (pola Adventech)

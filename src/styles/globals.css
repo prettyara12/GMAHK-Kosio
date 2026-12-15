@@ -30,6 +30,9 @@
   h5,
   h6 {
     color: var(--color-ink);
+    /* Judul besar pada ukuran baca 150% di 360px: pecah kata alih-alih geser horizontal. */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   /* Tautan isi selalu bergaris bawah, offset 3px (DESIGN-SYSTEM §5.1). */
@@ -58,6 +61,28 @@
 
   @variant lg {
     font-size: 1.25rem;
+  }
+}
+
+/* Shimmer memuat (MOTION.md §4.6): sapuan 1,2 detik linear. */
+@utility shimmer {
+  background-color: var(--color-surface-2);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-2) 0%,
+    var(--color-bg-soft) 50%,
+    var(--color-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: sapuan-shimmer 1.2s linear infinite;
+}
+
+@keyframes sapuan-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
   }
 }
 
