@@ -8,10 +8,10 @@ Versi per Desember 2026. Versi dikunci di `package.json` (tanpa `^` untuk depend
 
 | Lapisan | Pilihan | Versi | Catatan |
 | --- | --- | --- | --- |
-| Runtime | Node.js LTS | 24.x | |
+| Runtime | Node.js LTS | 24.x | `.nvmrc` = 24 (CI). Lokal minimal 22.12 (`engines`) |
 | Framework | **Next.js** App Router + Cache Components | 16.5 | Sama dengan Rinegetan. Langsung, tanpa fase statis |
 | UI | **React** | 19.3 | React Compiler aktif |
-| Bahasa | **TypeScript** `strict` | terbaru stabil | Tidak ada `.js`/`.jsx` di `src/` |
+| Bahasa | **TypeScript** `strict` | 6.0 | Tidak ada `.js`/`.jsx` di `src/` (`npm run cek:src`). TS 7 belum didukung `typescript-eslint`/`eslint-config-next` (per Des 2026) |
 | Styling | **Tailwind CSS** v4 (CSS-first `@theme`) | 4.3 | Token di `src/styles/tokens.css` |
 | Komponen dasar | **Radix UI** primitives + pola shadcn/ui (disalin ke repo) | radix-ui 1.8 | Aksesibilitas bawaan |
 | Ikon | **Heroicons** (`@heroicons/react`, MIT) | 2.2 | Set ikon yang sama dengan Adventech web |
@@ -27,6 +27,7 @@ Versi per Desember 2026. Versi dikunci di `package.json` (tanpa `^` untuk depend
 | Push (R4) | web-push + VAPID | 4.0 | |
 | Error | Sentry (`@sentry/nextjs`) | 11.x | Tanpa PII, `sendDefaultPii: false` |
 | Kinerja | Vercel Speed Insights | | Core Web Vitals lapangan |
+| Lint | **ESLint** (flat config, `eslint-config-next` + jsx-a11y + import), Prettier | eslint 9 | ESLint 10 belum didukung plugin jsx-a11y/import (per Des 2026) |
 | Test | **Vitest**, Testing Library, **Playwright** + axe, **pgTAP** | vitest 5 · playwright 1.66 | Lihat [Strategi Kualitas](../05-kualitas/STRATEGI-PENGUJIAN-DAN-KUALITAS.md) |
 | Hosting | **Vercel** (pilot) | | Alternatif: Cloudflare Workers via OpenNext (ADR-008) |
 | CI | GitHub Actions | | |
