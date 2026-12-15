@@ -1,0 +1,30 @@
+# dependensi
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# build & laporan test
+/build
+/coverage
+/playwright-report
+/test-results
+/blob-report
+
+# rahasia: hanya .env.example yang boleh di-commit
+.env*
+!.env.example
+
+# Supabase lokal
+/supabase/.branches
+/supabase/.temp
+
+# sistem & editor
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*
+.vercel

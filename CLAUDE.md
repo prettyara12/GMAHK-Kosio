@@ -1,0 +1,48 @@
+# CLAUDE.md: GMAHK Jemaat Kosio
+
+Situs resmi GMAHK Jemaat Kosio. **Dokumen di `docs/` adalah sumber kebenaran.** Baca dulu `README.md`, `CONTEXT.md` (glosarium, pakai istilahnya di kode dan UI), lalu `docs/README.md`.
+
+## Aturan yang tidak boleh dilanggar
+
+- **Desain wajib berbasis Adventech (ADR-013).** Pakai token warna, skala huruf (Lato + PT Serif), spasi, dan pola komponen persis seperti `docs/02-desain/DESIGN-SYSTEM.md`. Jangan menambah warna, font, gradien, atau animasi di luar dokumen. Gradien hanya di `Langit`, `HeroBacaan`, dan `Shimmer`. Gerak mengikuti `docs/02-desain/MOTION.md`.
+- **Lisensi:**
+  - `sabbath-school-android`, `design`, `sabbath-school-lessons`: MIT.
+  - `sabbath-school-web` dan `adventech.io`: tanpa lisensi. Ambil nilai desainnya saja, jangan salin kodenya.
+  - Sampul pelajaran milik penerbit: rujuk lewat URL API, jangan simpan salinannya.
+  - Rinegetan Connect: tanpa lisensi, jangan salin kodenya.
+- **Jangan menebak data jemaat** (lokasi gereja, rekening/QRIS, domain, nama pengurus). Koordinat sementara 0,53° LU, 123,99° BT, ditandai sebagai **contoh** sampai pengurus menjawab pertanyaan terbuka di `docs/README.md`.
+- **Jangan commit rahasia** (`.env*`, kunci Supabase, token). Hanya `.env.example` (nama variabel saja).
+- **Kalau implementasi menyimpang dari dokumen,** perbarui dokumennya atau tambah ADR di commit yang sama. Keputusan besar ditanyakan ke pemilik dulu.
+- **Keamanan:** RLS adalah penegak akses utama lewat `private.has_permission('modul.aksi')`; jangan memeriksa nama peran di kode. Secret key hanya di modul `import "server-only"`. Data pastoral tidak pernah di-cache, di-log, atau dikirim lewat email.
+- `src/` hanya TypeScript (ADR-001). Timestamp disimpan UTC, tampilan `Asia/Makassar` (WITA).
+- **Tanpa Docker** di mesin pengembang: Supabase memakai project cloud staging; pgTAP dan `db reset` berjalan di GitHub Actions.
+
+## Perintah
+
+```powershell
+npm run dev        # server pengembangan
+npm run build      # build produksi
+npm run typecheck  # tsc --noEmit
+npm run cek:src    # gagal bila ada .js/.jsx di src/
+```
+
+`lint`, `test`, `test:e2e`, dan `check` (gabungan semua pemeriksaan) ditambahkan di KOS-002.
+
+## Alur kerja
+
+- Branch: `main` (produksi), `development` (integrasi), `fitur/KOS-xxx-judul-singkat` dari `development`. Satu issue = satu branch = satu PR kecil. Lihat `docs/04-delivery/GIT-WORKFLOW-DAN-CI.md`.
+- Jangan push ke `main`, membuat PR, atau push branch baru tanpa persetujuan pemilik.
+- Sebelum commit: typecheck, lint, test, dan build lulus. Untuk UI: cek lebar 390px dan 1440px, tema Terang/Sepia/Gelap, ukuran teks 150%.
+- Versi paket dikunci persis (tanpa `^`).
+
+## Konvensi commit
+
+Conventional Commits berbahasa Indonesia:
+
+```text
+feat(fondasi): inisialisasi Next.js dengan TypeScript strict
+fix(langit): keadaan senja salah di zona perangkat non-WITA
+docs(adr): ADR-014 Supabase tanpa Docker lokal
+test(rls): pastoral hanya terbaca hak pastoral.lihat
+chore(deps): perbarui next 16.5.2
+```
