@@ -13,12 +13,13 @@
     "format": "prettier --write .",
     "format:cek": "prettier --check .",
     "cek:src": "node scripts/cek-src-tanpa-js.mjs",
+    "cek:bundle": "node scripts/pindai-bundle.mjs",
     "test": "vitest run",
     "test:pantau": "vitest",
     "test:cakupan": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:pasang": "playwright install --with-deps chromium",
-    "check": "npm run typecheck && npm run lint && npm run format:cek && npm run cek:src && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run format:cek && npm run cek:src && npm run test && npm run build && npm run cek:bundle"
   },
   "engines": {
     "node": ">=22.12"
