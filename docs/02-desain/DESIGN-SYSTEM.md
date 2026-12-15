@@ -2,7 +2,7 @@
 
 Sistem ini menerjemahkan [Arah Visual](ARAH-VISUAL.md) menjadi token dan komponen. **Semua nilai dasar berasal dari Adventech**: aplikasi web Sabbath School, aplikasi Android, dan situs adventech.io ([analisis](../00-analisis/ANALISIS-DESAIN-ADVENTECH.md)). Nilai yang diturunkan demi aksesibilitas ditandai *turunan*.
 
-Token didefinisikan sekali di `src/styles/tokens.css` lewat `@theme` Tailwind CSS v4. Nama skala huruf sengaja **disamakan dengan `tailwind.config.js` Adventech** supaya kelas seperti `text-base` atau `text-4xl` berarti ukuran yang sama di kedua proyek. Komponen membaca token, **bukan** nilai hex langsung.
+Token didefinisikan sekali di `src/styles/tokens.css` lewat `@theme static` Tailwind CSS v4 (palet, radius, dan bayangan bawaan Tailwind dimatikan, sehingga hanya token di sini yang tersedia sebagai kelas). Nama skala huruf sengaja **disamakan dengan `tailwind.config.js` Adventech** supaya kelas seperti `text-base` atau `text-4xl` berarti ukuran yang sama di kedua proyek. Komponen membaca token, **bukan** nilai hex langsung.
 
 ## 1. Prinsip
 
@@ -67,6 +67,15 @@ Mengikuti pola `--color-primary` per triwulan di Adventech:
 | `--color-primary` (tautan) | `#2E5797` | `#2E5797` | `#94BDFD` (`TextLink`, 10,96:1) |
 | Tombol utama | primer + teks putih | sama | **putih + teks hitam** (Android `DarkColorScheme.primary = White`) |
 
+**Token tambahan dari implementasi (KOS-004), semuanya alias warna yang sudah ada:**
+
+- `--color-tombol`, `--color-tombol-hover`, `--color-tombol-teks`: bidang tombol utama dipisah dari `--color-primary` (warna tautan), karena di tema Gelap tautan `#94BDFD` sedangkan tombol putih dengan teks hitam.
+- `--color-fokus`: primer di Terang/Sepia, putih di Gelap (§2.5).
+- Gelap: `--color-ink-strong` putih, `--color-primary-hover` putih, `--color-tombol-hover` `#EFEFEF`, `--color-danger` = merah `#F1706B`, `--color-success` = hijau `#21D368` (*turunan*: merah-tua dan hijau-tua di bawah 4,5:1 di atas hitam).
+- Sepia: `--color-line-strong` = `#606060` (*turunan*: `#8F8E94` di bawah 3:1 di atas sepia).
+
+Semua pasangan diuji otomatis di browser untuk tiga tema (`tests/visual/kontras-token.spec.ts`). Warna dan nama font di luar `tokens.css`/`fonts.css` ditolak `npm run cek:token`.
+
 `Otomatis` (bawaan) mengikuti `prefers-color-scheme`. Pilihan disimpan di `localStorage` dan diterapkan oleh skrip *pre-paint* di `<head>` supaya tidak berkedip.
 
 ### 2.4 Langit
@@ -86,7 +95,9 @@ Cincin fokus 2px dengan offset 2px: `--color-primary` di latar terang (7,18:1) d
 --font-serif: "PT Serif", Georgia, "Times New Roman", serif;                     /* Adventech reader */
 ```
 
-Kedua font di-*self-host* lewat `next/font/local`, dengan subset Latin + Latin Extended, berat Lato 300/400/700/900 + 400 italic, dan PT Serif 400/700 + 400 italic. Gunakan `font-display: swap` dan fallback dengan metrik yang disesuaikan (`adjustFontFallback`) agar CLS ≈ 0. Preload maksimal dua berkas: Lato 400 dan Lato 900.
+Kedua font di-*self-host*, dengan subset Latin + Latin Extended, berat Lato 300/400/700/900 + 400 italic, dan PT Serif 400/700 + 400 italic. Gunakan `font-display: swap` dan fallback dengan metrik yang disesuaikan agar CLS ≈ 0. Preload maksimal dua berkas: Lato 400 dan Lato 900.
+
+**Implementasi (KOS-004):** berkas diambil dari paket `@fontsource/lato` dan `@fontsource/pt-serif` (Lato versi Google Fonts, bukan Lato 2.0; keputusan pemilik). `npm run font:siapkan` menyalinnya ke `public/fonts/v<versi>/` (di-cache `immutable`), lalu menulis `src/styles/fonts.css` berisi `@font-face` dengan `unicode-range` per subset dan fallback `"Lato Fallback"`/`"PT Serif Fallback"` yang metriknya dihitung dengan algoritma `next/font` (`adjustFontFallback`). `next/font/local` tidak dipakai karena tidak mendukung `unicode-range` per berkas dan selalu mem-*preload* semua berkas satu keluarga. Preload Lato 400/900 dikirim lewat `preload()` React (header `Link`).
 
 ### 3.2 Skala (nama sama dengan Adventech, rasio ×1,25)
 

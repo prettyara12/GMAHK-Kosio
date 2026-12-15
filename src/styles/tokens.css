@@ -1,0 +1,202 @@
+/*
+ * Token design system GMAHK Kosio, berbasis Adventech (ADR-013).
+ * Sumber nilai: docs/02-desain/DESIGN-SYSTEM.md §2–§4 dan MOTION.md §2.
+ * Setiap token mencantumkan sumber: Adventech (nama aslinya) atau *turunan*.
+ * Komponen membaca token ini, bukan hex langsung (`npm run cek:token`).
+ */
+
+@theme static {
+  /* Palet bawaan Tailwind dimatikan: hanya warna Adventech yang tersedia. */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  /* ---- Palet dasar (Adventech) ---- */
+  --color-white: #ffffff; /* Adventech */
+  --color-black: #000000; /* Adventech (hanya scrim black/60 dan tema gelap) */
+  --color-abu-50: #f9fafb; /* web gray-50 */
+  --color-abu-1: #efefef; /* BaseGrey1 */
+  --color-abu-2: #8f8e94; /* BaseGrey2 */
+  --color-abu-3: #606060; /* BaseGrey3 (onSurface) */
+  --color-abu-4: #383838; /* BaseGrey4 */
+  --color-abu-5: #1a1a1a; /* BaseGrey5 */
+  --color-garis-adventech: #e8e9eb; /* adventech.io */
+  --color-biru: #2e5797; /* BaseBlue */
+  --color-biru-hover: #244677; /* turunan: BaseBlue −20% L */
+  --color-biru-tautan-gelap: #94bdfd; /* TextLink (tema gelap) */
+  --color-aksen-1000: #2f557f; /* sspm-accent-1000 */
+  --color-aksen-900: #002d47; /* sspm-accent-900 */
+  --color-aksen-800: #00506b; /* sspm-accent-800 */
+  --color-aksen-600: #0096b4; /* sspm-accent-600 */
+  --color-aksen-50: #e3f3f7; /* sspm-accent-50 */
+  --color-sepia: #fbf0d9; /* web reader sepia */
+  --color-sepia-soft: #f6e8cb; /* turunan: latar lembut sepia */
+  --color-sepia-surface: #f3e4c4; /* turunan: permukaan sepia */
+  --color-sepia-garis: #e6d5b3; /* turunan: garis sepia */
+  --color-hijau: #21d368; /* adventech.io (bidang, bukan teks) */
+  --color-merah: #f1706b; /* BaseRed (ikon, bukan teks di latar terang) */
+  --color-merah-tua: #b3261e; /* turunan: Material error */
+  --color-hijau-tua: #0e7a4b; /* turunan: dari hijau */
+
+  /* ---- Token semantik (nilai tema Terang; tema lain di bawah) ---- */
+  --color-bg: var(--color-white);
+  --color-bg-soft: var(--color-abu-50);
+  --color-surface-2: var(--color-abu-1);
+  --color-ink: var(--color-abu-5);
+  --color-ink-strong: var(--color-abu-4);
+  --color-ink-body: var(--color-abu-3);
+  --color-ink-faint: var(--color-abu-2); /* hanya ikon, garis, teks >= 24px */
+  --color-line: var(--color-garis-adventech);
+  --color-line-strong: var(--color-abu-2); /* batas input >= 3:1 */
+  --color-primary: var(--color-biru); /* satu-satunya warna interaktif (tautan) */
+  --color-primary-hover: var(--color-biru-hover);
+  --color-tombol: var(--color-biru); /* bidang tombol utama */
+  --color-tombol-hover: var(--color-biru-hover);
+  --color-tombol-teks: var(--color-white);
+  --color-fokus: var(--color-biru);
+  --color-danger: var(--color-merah-tua);
+  --color-success: var(--color-hijau-tua);
+
+  /* ---- Huruf (Adventech: Lato untuk UI, PT Serif untuk bacaan) ---- */
+  --font-sans: "Lato", "Lato Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "PT Serif", "PT Serif Fallback", Georgia, "Times New Roman", serif;
+
+  /* Skala huruf: nama sama dengan tailwind.config.js Adventech (rasio ×1,25). */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-tombol: 0.875rem; /* minimum UI; Adventech 12,8px dinaikkan */
+  --text-tombol--line-height: 1;
+  --text-tombol--letter-spacing: 0.06em;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.563rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.953rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.441rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 3.052rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 3.815rem;
+  --text-5xl--line-height: 1.05;
+  --text-6xl: 4.768rem;
+  --text-6xl--line-height: 1.05;
+  --text-7xl: 5.96rem;
+  --text-7xl--line-height: 1.05;
+  --text-hero: clamp(2.441rem, 1.4rem + 4.6vw, 5.96rem);
+  --text-hero--line-height: 1.05;
+
+  --tracking-grup: 0.04em; /* label grup .feed-group */
+  --tracking-tombol: 0.06em;
+
+  /* ---- Ruang, kontainer, bentuk ---- */
+  --container-halaman: 1240px; /* web max container */
+  --container-baca: 68ch; /* panjang baris isi maksimal */
+  --radius-sampul: 0.25rem; /* web rounded */
+  --radius-menu: 0.375rem; /* web rounded-md */
+  --radius-panel: 0.5rem; /* web rounded-lg */
+  --shadow-sampul:
+    0 10px 15px -3px rgb(156 163 175 / 0.5), 0 4px 6px -4px rgb(156 163 175 / 0.5); /* shadow-lg shadow-gray-400 */
+  --shadow-ajakan: 0 20px 30px 0 rgb(0 0 0 / 0.2); /* .adventech-hero-cta */
+  --shadow-menu: 0 10px 15px -3px rgb(0 0 0 / 0.1); /* MenuItems (+ ring-black/5) */
+
+  /* ---- Gerak (MOTION.md §2) ---- */
+  --ease-masuk: cubic-bezier(0, 0, 0.2, 1); /* Adventech ease-out */
+  --ease-keluar: cubic-bezier(0.4, 0, 1, 1); /* Adventech ease-in */
+  --ease-angkat: cubic-bezier(0.4, 0, 0.2, 1); /* Adventech ease-in-out */
+}
+
+:root {
+  --dur-keluar: 75ms; /* MenuItems leave */
+  --dur-masuk: 100ms; /* MenuItems enter */
+  --dur-hover: 200ms; /* tombol duration-200 */
+  --dur-angkat: 250ms; /* .adventech-download-link */
+  --dur-warna: 500ms; /* transition: all ease .5s */
+  --dur-langit: 2000ms; /* Kosio */
+  --angkat: -4px; /* hover:-translate-y-1 */
+  --skala-hover: 1.038; /* adventech.io */
+
+  /* Ukuran baca (DESIGN-SYSTEM §3.3): 90/100/112,5/125/150 %. */
+  --text-scale: 1;
+}
+
+/* ---- Tema baca (DESIGN-SYSTEM §2.3) ---- */
+html[data-tema="sepia"] {
+  --color-bg: var(--color-sepia);
+  --color-bg-soft: var(--color-sepia-soft);
+  --color-surface-2: var(--color-sepia-surface);
+  --color-ink: var(--color-abu-5);
+  --color-ink-strong: var(--color-abu-4);
+  --color-ink-body: var(--color-abu-4);
+  --color-ink-faint: var(--color-abu-3);
+  --color-line: var(--color-sepia-garis);
+  --color-line-strong: var(--color-abu-3); /* turunan: abu-2 di sepia < 3:1 */
+}
+
+/*
+ * Gelap mengikuti Adventech: hitam murni, tautan TextLink, tombol putih + teks hitam
+ * (Android DarkColorScheme.primary = White). Juga dipakai "Otomatis" bila sistem gelap.
+ */
+html[data-tema="gelap"] {
+  color-scheme: dark;
+  --color-bg: var(--color-black);
+  --color-bg-soft: var(--color-black);
+  --color-surface-2: var(--color-abu-5);
+  --color-ink: var(--color-white);
+  --color-ink-strong: var(--color-white); /* turunan: tidak ditetapkan Adventech */
+  --color-ink-body: var(--color-abu-1);
+  --color-ink-faint: var(--color-abu-2);
+  --color-line: rgb(255 255 255 / 0.12); /* Android dividers */
+  --color-line-strong: var(--color-abu-2);
+  --color-primary: var(--color-biru-tautan-gelap);
+  --color-primary-hover: var(--color-white); /* turunan */
+  --color-tombol: var(--color-white);
+  --color-tombol-hover: var(--color-abu-1); /* turunan */
+  --color-tombol-teks: var(--color-black);
+  --color-fokus: var(--color-white);
+  --color-danger: var(--color-merah); /* turunan: merah-tua < 4,5:1 di hitam */
+  --color-success: var(--color-hijau); /* turunan: hijau-tua < 4,5:1 di hitam */
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema]),
+  html[data-tema="otomatis"] {
+    color-scheme: dark;
+    --color-bg: var(--color-black);
+    --color-bg-soft: var(--color-black);
+    --color-surface-2: var(--color-abu-5);
+    --color-ink: var(--color-white);
+    --color-ink-strong: var(--color-white);
+    --color-ink-body: var(--color-abu-1);
+    --color-ink-faint: var(--color-abu-2);
+    --color-line: rgb(255 255 255 / 0.12);
+    --color-line-strong: var(--color-abu-2);
+    --color-primary: var(--color-biru-tautan-gelap);
+    --color-primary-hover: var(--color-white);
+    --color-tombol: var(--color-white);
+    --color-tombol-hover: var(--color-abu-1);
+    --color-tombol-teks: var(--color-black);
+    --color-fokus: var(--color-white);
+    --color-danger: var(--color-merah);
+    --color-success: var(--color-hijau);
+  }
+}
+
+/* ---- Ukuran baca: slider 5 langkah Adventech (bawaan 100) ---- */
+html[data-baca="90"] {
+  --text-scale: 0.9;
+}
+html[data-baca="112"] {
+  --text-scale: 1.125;
+}
+html[data-baca="125"] {
+  --text-scale: 1.25;
+}
+html[data-baca="150"] {
+  --text-scale: 1.5;
+}

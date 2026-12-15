@@ -14,12 +14,14 @@
     "format:cek": "prettier --check .",
     "cek:src": "node scripts/cek-src-tanpa-js.mjs",
     "cek:bundle": "node scripts/pindai-bundle.mjs",
+    "cek:token": "node scripts/cek-token.mjs",
+    "font:siapkan": "node scripts/siapkan-font.mjs && prettier --write src/styles/fonts.css src/lib/font/preload.ts",
     "test": "vitest run",
     "test:pantau": "vitest",
     "test:cakupan": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:pasang": "playwright install --with-deps chromium",
-    "check": "npm run typecheck && npm run lint && npm run format:cek && npm run cek:src && npm run test && npm run build && npm run cek:bundle"
+    "check": "npm run typecheck && npm run lint && npm run format:cek && npm run cek:src && npm run cek:token && npm run test && npm run build && npm run cek:bundle"
   },
   "engines": {
     "node": ">=22.12"
@@ -31,6 +33,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@fontsource/lato": "5.3.1",
+    "@fontsource/pt-serif": "5.3.1",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
