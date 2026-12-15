@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   typedRoutes: true,
   poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        // Font di folder berversi (public/fonts/v<versi>/): aman di-cache selamanya.
+        source: "/fonts/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

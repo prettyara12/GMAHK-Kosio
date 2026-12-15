@@ -22,12 +22,14 @@ Situs resmi GMAHK Jemaat Kosio. **Dokumen di `docs/` adalah sumber kebenaran.** 
 ```powershell
 npm run dev              # server pengembangan
 npm run build            # build produksi
-npm run check            # typecheck + lint + format:cek + cek:src + test + build + cek:bundle (wajib lulus sebelum commit)
+npm run check            # typecheck + lint + format:cek + cek:src + cek:token + test + build + cek:bundle (wajib lulus sebelum commit)
 npm run typecheck        # tsc --noEmit
 npm run lint             # ESLint (next + jsx-a11y strict + import), 0 peringatan
 npm run format           # Prettier (berkas *.md dan docs/ tidak diformat otomatis)
 npm run cek:src          # gagal bila ada .js/.jsx di src/
 npm run cek:bundle       # gagal bila bundle klien memuat pola rahasia (setelah build)
+npm run cek:token        # gagal bila ada hex/rgb atau font di luar src/styles/tokens.css
+npm run font:siapkan     # salin font Fontsource ke public/fonts dan tulis src/styles/fonts.css
 npm run test             # Vitest (unit + komponen, jsdom)
 npm run test:cakupan     # Vitest + cakupan (ambang 90% untuk lib/waktu, lib/keamanan, schema)
 npm run test:e2e         # Playwright smoke + axe (HP 360px dan desktop 1440px); jalankan build dulu
@@ -35,6 +37,7 @@ npm run test:e2e:pasang  # pasang Chromium untuk Playwright (sekali)
 ```
 
 - Test unit/komponen ditaruh di samping kodenya (`*.test.ts(x)` di `src/`). E2E di `tests/e2e/`, visual di `tests/visual/`.
+- Warna, huruf, radius, bayangan hanya dari token (`src/styles/tokens.css`); palet bawaan Tailwind dimatikan. `src/styles/fonts.css` dan `src/lib/font/preload.ts` adalah berkas hasil skrip.
 - CI (`.github/workflows/ci.yml`) menjalankan semua pemeriksaan di atas plus E2E dan pgTAP; wajib hijau sebelum merge.
 - Uji perilaku, bukan teks kode sumber (ADR-009). Jam selalu di-mock (`vi.setSystemTime`, `page.clock`).
 

@@ -15,7 +15,7 @@ Versi per Desember 2026. Versi dikunci di `package.json` (tanpa `^` untuk depend
 | Styling | **Tailwind CSS** v4 (CSS-first `@theme`) | 4.3 | Token di `src/styles/tokens.css` |
 | Komponen dasar | **Radix UI** primitives + pola shadcn/ui (disalin ke repo) | radix-ui 1.8 | Aksesibilitas bawaan |
 | Ikon | **Heroicons** (`@heroicons/react`, MIT) | 2.2 | Set ikon yang sama dengan Adventech web |
-| Huruf | **Lato** + **PT Serif** (SIL OFL) via `next/font/local` | Lato 2.0 | Sama dengan Adventech ([ADR-013](ADR.md#adr-013-desain-wajib-berdasar-adventech)) |
+| Huruf | **Lato** + **PT Serif** (SIL OFL) dari Fontsource, `@font-face` sendiri di `public/fonts/v<versi>/` | @fontsource 5.3 (Lato versi Google Fonts) | Sama dengan Adventech ([ADR-013](ADR.md#adr-013-desain-wajib-berdasar-adventech)) |
 | Gerak | CSS transition + `@starting-style`, **Motion** (`motion/react`, bila perlu), **GSAP** + ScrollTrigger (hanya adegan Seminggu, desktop) | motion 15 · gsap 3.15 | Gerak tenang ala Adventech. Pembagian peran di [MOTION.md](../02-desain/MOTION.md) |
 | Validasi | **Zod** | 4.x | Skema bersama untuk form, Server Action, dan CMS |
 | Backend | **Supabase**: Postgres 17, Auth, Storage, RLS, pg_cron | supabase-js 2.120 · @supabase/ssr 0.12 | Region Singapore |
@@ -111,7 +111,7 @@ Satu aplikasi di root (bukan monorepo). Lebih sederhana untuk relawan.
 ├─ tests/
 │  ├─ e2e/                         Playwright (alur J1–J4)
 │  └─ visual/                      screenshot + axe
-├─ public/                         ikon, font tidak di sini (next/font/local di src/fonts)
+├─ public/                         ikon; fonts/v<versi>/ hasil `npm run font:siapkan` (cache immutable)
 ├─ docs/
 └─ .github/workflows/ci.yml
 ```

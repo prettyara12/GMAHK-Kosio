@@ -1,3 +1,7 @@
+import { preload } from "react-dom";
+
+import { FONT_PRELOAD } from "@/lib/font/preload";
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -12,6 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  for (const href of FONT_PRELOAD) {
+    preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
+
   return (
     <html lang="id">
       <body>{children}</body>

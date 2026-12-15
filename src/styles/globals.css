@@ -1,6 +1,77 @@
 @import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
 
-/*
- * Token design system Adventech (warna, huruf, ruang) ditambahkan di KOS-004
- * lewat src/styles/tokens.css. Jangan menulis hex atau font di luar token.
- */
+@layer base {
+  html {
+    /* Ukuran baca mengubah rem; layout memakai rem dan min() (DESIGN-SYSTEM §3.3). */
+    font-size: calc(100% * var(--text-scale));
+    background-color: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-ink-body);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    transition:
+      background-color var(--dur-warna) ease,
+      color var(--dur-warna) ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-ink);
+  }
+
+  /* Tautan isi selalu bergaris bawah, offset 3px (DESIGN-SYSTEM §5.1). */
+  a {
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  /* Cincin fokus 2px, offset 2px (DESIGN-SYSTEM §2.5). */
+  :focus-visible {
+    outline: 2px solid var(--color-fokus);
+    outline-offset: 2px;
+  }
+
+  time,
+  .angka-tabel {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Teks bacaan: PT Serif 1,125rem → 1,25rem, line-height 1,75 (DESIGN-SYSTEM §3.2). */
+@utility text-read {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.75;
+
+  @variant lg {
+    font-size: 1.25rem;
+  }
+}
+
+/* Matikan gerak non-esensial (MOTION.md §1.4 dan §5). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html[data-gerak="kurang"] *,
+html[data-hemat] * {
+  animation: none !important;
+  transition: none !important;
+}
