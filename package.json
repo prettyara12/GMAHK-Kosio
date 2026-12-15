@@ -8,7 +8,17 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "cek:src": "node scripts/cek-src-tanpa-js.mjs"
+    "lint": "eslint . --max-warnings 0",
+    "lint:perbaiki": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:cek": "prettier --check .",
+    "cek:src": "node scripts/cek-src-tanpa-js.mjs",
+    "test": "vitest run",
+    "test:pantau": "vitest",
+    "test:cakupan": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:pasang": "playwright install --with-deps chromium",
+    "check": "npm run typecheck && npm run lint && npm run format:cek && npm run cek:src && npm run test && npm run build"
   },
   "engines": {
     "node": ">=22.12"
@@ -19,12 +29,26 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

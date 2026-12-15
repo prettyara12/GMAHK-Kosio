@@ -1,0 +1,11 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+next-env.d.ts
+# Dokumen dan prototipe ditulis manual; jangan diformat ulang otomatis.
+docs
+# Dokumen (*.md) ditulis manual; jangan diformat ulang otomatis.
+*.md

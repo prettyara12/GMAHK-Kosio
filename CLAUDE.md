@@ -20,13 +20,21 @@ Situs resmi GMAHK Jemaat Kosio. **Dokumen di `docs/` adalah sumber kebenaran.** 
 ## Perintah
 
 ```powershell
-npm run dev        # server pengembangan
-npm run build      # build produksi
-npm run typecheck  # tsc --noEmit
-npm run cek:src    # gagal bila ada .js/.jsx di src/
+npm run dev              # server pengembangan
+npm run build            # build produksi
+npm run check            # typecheck + lint + format:cek + cek:src + test + build (wajib lulus sebelum commit)
+npm run typecheck        # tsc --noEmit
+npm run lint             # ESLint (next + jsx-a11y strict + import), 0 peringatan
+npm run format           # Prettier (berkas *.md dan docs/ tidak diformat otomatis)
+npm run cek:src          # gagal bila ada .js/.jsx di src/
+npm run test             # Vitest (unit + komponen, jsdom)
+npm run test:cakupan     # Vitest + cakupan (ambang 90% untuk lib/waktu, lib/keamanan, schema)
+npm run test:e2e         # Playwright smoke + axe (HP 360px dan desktop 1440px); jalankan build dulu
+npm run test:e2e:pasang  # pasang Chromium untuk Playwright (sekali)
 ```
 
-`lint`, `test`, `test:e2e`, dan `check` (gabungan semua pemeriksaan) ditambahkan di KOS-002.
+- Test unit/komponen ditaruh di samping kodenya (`*.test.ts(x)` di `src/`). E2E di `tests/e2e/`, visual di `tests/visual/`.
+- Uji perilaku, bukan teks kode sumber (ADR-009). Jam selalu di-mock (`vi.setSystemTime`, `page.clock`).
 
 ## Alur kerja
 
