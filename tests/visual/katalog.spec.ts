@@ -7,7 +7,12 @@ import { expect, test } from "@playwright/test";
 for (const tema of ["terang", "sepia", "gelap"] as const) {
   test(`katalog tanpa pelanggaran axe serious/critical (tema ${tema})`, async ({ page }) => {
     await page.goto("/katalog");
-    await page.evaluate((t) => document.documentElement.setAttribute("data-tema", t), tema);
+    // Matikan transisi dulu: tanpa ini axe bisa menilai warna di tengah transisi
+    // latar 500ms (misalnya #3b3b3b saat berpindah dari putih ke hitam).
+    await page.evaluate((t) => {
+      document.documentElement.setAttribute("data-gerak", "kurang");
+      document.documentElement.setAttribute("data-tema", t);
+    }, tema);
 
     const hasil = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
