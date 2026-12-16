@@ -1,12 +1,15 @@
 import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/20/solid";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { DaftarBernomor } from "@/components/ui/daftar-bernomor";
+import { Input, Textarea } from "@/components/ui/input";
 import { KartuInfo } from "@/components/ui/kartu-info";
 import { Kredit } from "@/components/ui/kredit";
 import { LabelGrup } from "@/components/ui/label-grup";
 import { Link } from "@/components/ui/link";
 import { Sampul } from "@/components/ui/sampul";
+import { Select } from "@/components/ui/select";
 import { Memuat, Shimmer, ShimmerDaftar } from "@/components/ui/shimmer";
 
 import { PengaturTampilan } from "./pengatur-tampilan";
@@ -179,6 +182,58 @@ export default function Katalog() {
             ]}
           />
         </div>
+      </Bagian>
+
+      <Bagian judul="Form">
+        <form className="grid max-w-baca gap-6" action="#">
+          <Input label="Nama lengkap" name="nama" autoComplete="name" wajib />
+          <Input
+            label="Nomor WhatsApp"
+            name="wa"
+            type="tel"
+            inputMode="tel"
+            deskripsi="Contoh: 0812 3456 7890"
+          />
+          <Input
+            label="Surel"
+            name="surel"
+            type="email"
+            defaultValue="contoh@"
+            galat="Alamat surel belum lengkap. Periksa bagian setelah tanda @."
+          />
+          <Input label="Kode undangan" name="kode" defaultValue="KOSIO-01" disabled />
+          <Textarea label="Pokok doa" name="doa" deskripsi="Hanya dibaca tim doa." />
+          <Select
+            label="Acara yang ingin dihadiri"
+            name="acara"
+            pilihan={[
+              { nilai: "sekolah-sabat", label: "Sekolah Sabat" },
+              { nilai: "khotbah", label: "Ibadah khotbah" },
+              { nilai: "pa", label: "Pendalaman Alkitab (penuh)", nonaktif: true },
+            ]}
+          />
+          <Select
+            label="Jumlah tamu"
+            name="tamu"
+            galat="Pilih jumlah tamu agar kami bisa menyiapkan tempat duduk."
+            pilihan={[
+              { nilai: "1", label: "1 orang" },
+              { nilai: "2", label: "2 orang" },
+            ]}
+          />
+          <Select label="Tidak tersedia" pilihan={[]} disabled />
+          <div className="flex flex-col">
+            <Checkbox label="Ingatkan saya sehari sebelumnya" name="ingatkan" defaultChecked />
+            <Checkbox label="Semua acara" checked="indeterminate" />
+            <Checkbox
+              label="Saya setuju data dipakai untuk mengatur kunjungan"
+              deskripsi="Data tidak dibagikan ke pihak lain."
+              galat="Centang persetujuan untuk melanjutkan."
+              wajib
+            />
+            <Checkbox label="Pilihan terkunci" disabled />
+          </div>
+        </form>
       </Bagian>
 
       <Bagian judul="Shimmer">

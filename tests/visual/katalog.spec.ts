@@ -21,7 +21,9 @@ test("semua tombol dan tautan-tombol setinggi minimal 44px", async ({ page }) =>
   await page.goto("/katalog");
 
   const tinggi = await page
-    .locator("main button, main a.rounded-full, main a[href]:has(svg.size-4), main a.bg-surface-2")
+    .locator(
+      "main button:not([role=checkbox]), main a.rounded-full, main a[href]:has(svg.size-4), main a.bg-surface-2",
+    )
     .evaluateAll((el) => el.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(tinggi.length).toBeGreaterThan(5);
   for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
@@ -57,4 +59,44 @@ test("sampul yang gambarnya gagal dimuat diganti panel berwarna", async ({ page 
 
   await expect(kartu.locator("img")).toHaveCount(0);
   await expect(kartu.locator('[aria-hidden="true"]', { hasText: "Warta Sabat" })).toBeVisible();
+});
+
+test("select bisa dipakai dengan keyboard dan pilihannya setinggi 44px", async ({ page }) => {
+  await page.goto("/katalog");
+  const pemicu = page.getByRole("combobox", { name: "Acara yang ingin dihadiri" });
+  // Jauhkan tetikus agar sorotan pilihan hanya dari keyboard.
+  await page.mouse.move(0, 0);
+  await pemicu.focus();
+  await page.keyboard.press("Enter");
+
+  const pilihan = page.getByRole("option");
+  await expect(pilihan).toHaveCount(3);
+  await expect(pilihan.first()).toBeFocused();
+  const tinggi = await pilihan.evaluateAll((el) =>
+    el.map((e) => Math.round(e.getBoundingClientRect().height)),
+  );
+  for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
+
+  // End melompat ke pilihan aktif terakhir; "Pendalaman Alkitab" nonaktif dilewati.
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(pemicu).toHaveText(/Ibadah khotbah/);
+  await expect(pemicu).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  const hasil = await new AxeBuilder({ page }).include("[role=listbox]").analyze();
+  expect(hasil.violations).toEqual([]);
+});
+
+test("label checkbox ikut menjadi target sentuh setinggi 44px", async ({ page }) => {
+  await page.goto("/katalog");
+  const kotak = page.getByRole("checkbox", { name: "Ingatkan saya sehari sebelumnya" });
+  await expect(kotak).toBeChecked();
+
+  await page.getByText("Ingatkan saya sehari sebelumnya").click();
+  await expect(kotak).not.toBeChecked();
+
+  const baris = await kotak.evaluate((el) => el.parentElement!.getBoundingClientRect().height);
+  expect(baris).toBeGreaterThanOrEqual(44);
 });

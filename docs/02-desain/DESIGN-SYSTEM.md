@@ -204,7 +204,7 @@ Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang dis
 | `Kredit` | `ResourceCredits` | Nama tebal + peran Abu-3 (`<dl>`: pembaca layar membaca peran lalu nama). Rata kanan di samping sampul (desktop), di bawah (HP) |
 | `Shimmer` | `LoadingList`, `LoadingDetail` | Kerangka abu bergerak 1,2 detik. Mati pada kurangi-gerak (abu statis) |
 | `Link` | Primer, garis bawah saat hover | Tautan isi selalu bergaris bawah (offset 3px). Tautan navigasi bergaris bawah saat hover |
-| `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch` | Headless UI | Label selalu terlihat (bukan placeholder). Batas `line-strong`. Pesan galat `danger` di bawah dan diumumkan `aria-live` |
+| `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch` | Headless UI | Label selalu terlihat (bukan placeholder), tebal, dengan penanda "(wajib)" untuk medan wajib. Kotak isian `rounded-md`, huruf 18px (Safari iOS tidak memperbesar layar), tinggi min 44px, batas 1px `line-strong` (hover `ink-body`, galat 2px `danger`). Keterangan dan galat terhubung lewat `aria-describedby`. Pesan galat `danger` dengan ikon di bawah kontrol dan diumumkan `aria-live`. `Select` dan `Checkbox` memakai Radix; daftar pilihan memakai pola menu (`menu-gerak`). Label checkbox di samping kotak 24px dan ikut bisa diklik (baris ≥ 44px) |
 | `Menu`, `Dialog`, `Sheet` (HP), `Popover`, `Toast` | Headless UI `MenuItems` | `rounded-md`, `--shadow` menu + `ring-black/5`. Masuk 100ms, keluar 75ms. Fokus terkunci, Esc menutup |
 
 ### 5.2 Identitas
