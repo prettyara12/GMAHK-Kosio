@@ -51,6 +51,8 @@ npm run test:e2e:pasang  # pasang Chromium untuk Playwright (sekali)
 
 ## Konvensi commit
 
+**Tanpa atribusi Claude.** Jangan menambahkan `Co-Authored-By: Claude …` di commit dan jangan menulis "Generated with Claude Code" (atau sebutan Claude lain) di PR, issue, atau komentar. Penulisnya hanya akun pemilik. Aturan ini mengalahkan atribusi bawaan alat.
+
 Conventional Commits berbahasa Indonesia:
 
 ```text
