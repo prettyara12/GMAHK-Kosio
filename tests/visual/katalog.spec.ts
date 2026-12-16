@@ -1,0 +1,51 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+// Katalog komponen (KOS-005): aksesibilitas di tiga tema, target sentuh,
+// fokus terlihat, dan ukuran baca 150% tanpa geser horizontal.
+
+for (const tema of ["terang", "sepia", "gelap"] as const) {
+  test(`katalog tanpa pelanggaran axe serious/critical (tema ${tema})`, async ({ page }) => {
+    await page.goto("/katalog");
+    await page.evaluate((t) => document.documentElement.setAttribute("data-tema", t), tema);
+
+    const hasil = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+      .analyze();
+    const berat = hasil.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(berat, JSON.stringify(berat, null, 2)).toEqual([]);
+  });
+}
+
+test("semua tombol dan tautan-tombol setinggi minimal 44px", async ({ page }) => {
+  await page.goto("/katalog");
+
+  const tinggi = await page
+    .locator("main button, main a.rounded-full, main a[href]:has(svg.size-4)")
+    .evaluateAll((el) => el.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(tinggi.length).toBeGreaterThan(5);
+  for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
+});
+
+test("tombol memperlihatkan cincin fokus saat dijangkau keyboard", async ({ page }) => {
+  await page.goto("/katalog");
+  await page.getByRole("button", { name: "Simpan" }).first().focus();
+
+  const outline = await page.evaluate(() => {
+    const gaya = getComputedStyle(document.activeElement!);
+    return { lebar: gaya.outlineWidth, jenis: gaya.outlineStyle };
+  });
+  expect(outline).toEqual({ lebar: "2px", jenis: "solid" });
+});
+
+test("ukuran baca 150% di HP tanpa geser horizontal", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/katalog");
+  await page.getByLabel("Ukuran baca").selectOption("150");
+
+  const lebar = await page.evaluate(() => ({
+    gulir: document.documentElement.scrollWidth,
+    layar: document.documentElement.clientWidth,
+  }));
+  expect(lebar.gulir).toBeLessThanOrEqual(lebar.layar);
+});

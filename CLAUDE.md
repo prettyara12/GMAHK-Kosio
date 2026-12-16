@@ -38,6 +38,7 @@ npm run test:e2e:pasang  # pasang Chromium untuk Playwright (sekali)
 
 - Test unit/komponen ditaruh di samping kodenya (`*.test.ts(x)` di `src/`). E2E di `tests/e2e/`, visual di `tests/visual/`.
 - Warna, huruf, radius, bayangan hanya dari token (`src/styles/tokens.css`); palet bawaan Tailwind dimatikan. `src/styles/fonts.css` dan `src/lib/font/preload.ts` adalah berkas hasil skrip.
+- Komponen UI di `src/components/ui/`; setiap komponen baru ditampilkan di `/katalog` (`src/app/katalog/page.katalog.tsx`, tidak ikut build produksi) dengan semua state-nya.
 - CI (`.github/workflows/ci.yml`) menjalankan semua pemeriksaan di atas plus E2E dan pgTAP; wajib hijau sebelum merge.
 - Uji perilaku, bukan teks kode sumber (ADR-009). Jam selalu di-mock (`vi.setSystemTime`, `page.clock`).
 
