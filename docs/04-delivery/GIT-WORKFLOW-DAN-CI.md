@@ -24,6 +24,8 @@ chore(deps): perbarui next 16.5.2
 test(rls): pastoral hanya terbaca hak pastoral.lihat
 ```
 
+**Penulis hanya akun pemilik.** Commit, PR, issue, dan komentar GitHub tidak memuat atribusi alat bantu AI: tanpa baris `Co-Authored-By: Claude …` dan tanpa catatan seperti "Generated with Claude Code". Saat squash merge, pastikan pesan commit gabungan juga bersih dari baris tersebut.
+
 ## 3. Pull request
 
 - Satu issue per PR, kecil, bisa ditinjau dalam 20 menit.
