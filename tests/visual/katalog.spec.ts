@@ -78,7 +78,13 @@ test("select bisa dipakai dengan keyboard dan pilihannya setinggi 44px", async (
   for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
 
   // End melompat ke pilihan aktif terakhir; "Pendalaman Alkitab" nonaktif dilewati.
-  await page.keyboard.press("End");
+  // Radix bisa memfokuskan ulang pilihan pertama setelah posisi daftar dihitung (lebih
+  // lambat di CI), jadi ulangi End sampai fokus benar-benar pindah.
+  const khotbah = page.getByRole("option", { name: "Ibadah khotbah" });
+  await expect(async () => {
+    await page.keyboard.press("End");
+    await expect(khotbah).toBeFocused({ timeout: 500 });
+  }).toPass();
   await page.keyboard.press("Enter");
   await expect(pemicu).toHaveText(/Ibadah khotbah/);
   await expect(pemicu).toBeFocused();
