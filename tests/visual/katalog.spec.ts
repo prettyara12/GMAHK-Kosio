@@ -21,7 +21,7 @@ test("semua tombol dan tautan-tombol setinggi minimal 44px", async ({ page }) =>
   await page.goto("/katalog");
 
   const tinggi = await page
-    .locator("main button, main a.rounded-full, main a[href]:has(svg.size-4)")
+    .locator("main button, main a.rounded-full, main a[href]:has(svg.size-4), main a.bg-surface-2")
     .evaluateAll((el) => el.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(tinggi.length).toBeGreaterThan(5);
   for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
@@ -48,4 +48,13 @@ test("ukuran baca 150% di HP tanpa geser horizontal", async ({ page }) => {
     layar: document.documentElement.clientWidth,
   }));
   expect(lebar.gulir).toBeLessThanOrEqual(lebar.layar);
+});
+
+test("sampul yang gambarnya gagal dimuat diganti panel berwarna", async ({ page }) => {
+  await page.goto("/katalog");
+  // Kartu = induk dari blok teks yang berisi judul.
+  const kartu = page.getByRole("heading", { name: "Warta Sabat" }).locator("xpath=../..");
+
+  await expect(kartu.locator("img")).toHaveCount(0);
+  await expect(kartu.locator('[aria-hidden="true"]', { hasText: "Warta Sabat" })).toBeVisible();
 });

@@ -139,7 +139,7 @@ Atribut `data-baca="90" | "112" | "125" | "150"` di `<html>` mengubah `--text-sc
 | Bayangan menu | `0 10px 15px -3px rgb(0 0 0 / .1)` + `ring-1 ring-black/5` | web `MenuItems` |
 | Breakpoint | `sm` 640 · `md` 768 · `lg` 1024 · `xl` 1280 · `2xl` 1536 | Tailwind (sama dengan Adventech) |
 
-Ukuran sampul: potret 250×335px (`folio`), turun ke 128×192px di HP. Lanskap (`tile`/`banner`) memakai rasio 16:9.
+Ukuran sampul: potret 250×335px (`folio`), turun ke lebar 128px di HP dengan rasio yang sama (±128×172px) agar sampul penerbit tidak terpotong. `square` 1:1 (192px, 128px di HP). Lanskap (`tile`/`banner`) memakai rasio 16:9. Teks di bawah sampul selebar sampulnya.
 
 Contoh deklarasi Tailwind v4:
 
@@ -198,10 +198,10 @@ Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang dis
 | --- | --- | --- |
 | `Button` | Pil primer, tebal, kapital `tracking-wider` | Varian `utama` (primer, teks putih, hover `primary-hover` + `drop-shadow-lg` 200ms), `garis` (garis 2px primer, seperti `btn-outline` adventech.io), `teks`, `ajakan` (utama + `--shadow-ajakan`, satu per halaman). Teks `text-tombol` (14px) tebal kapital `tracking-[.06em]`. Tinggi min 44px (48px di ukuran ≥ 125%) |
 | `LabelGrup` | `.feed-group` + "See All ›" | Label kapital primer di kiri. Tautan "Lihat semua ›" di kanan menjadi bidang primer saat hover |
-| `Sampul` | `folio` / `square` / `tile` / `banner` | Gambar + radius 4px + `--shadow-sampul`. Judul `text-xl` tebal, meta kapital `text-sm` Abu-3. Hover naik 4px |
-| `DaftarBernomor` | Daftar pelajaran `Lessons.vue` | Nomor `text-2xl` tebal Abu-2 (dekoratif, `aria-hidden`), judul `text-xl` tebal primer, tanggal Abu-3. Butir aktif: nomor dalam lingkaran primer |
-| `KartuInfo` | `publishingInfo` | `rounded` 4px, `p-4`, `bg-surface-2`, hover lebih gelap, *chevron* putih dalam lingkaran primer |
-| `Kredit` | `ResourceCredits` | Nama tebal + peran Abu-3. Rata kanan di samping sampul (desktop), di bawah (HP) |
+| `Sampul` | `folio` / `square` / `tile` / `banner` | Gambar + radius 4px + `--shadow-sampul`. Judul `text-xl` tebal, meta kapital `text-sm` Abu-3. Hover naik 4px (hanya bila bertautan). Tanpa gambar atau gambar gagal dimuat: panel `--color-konten` (bawaan aksen-800) berisi judul putih, `aria-hidden` |
+| `DaftarBernomor` | Daftar pelajaran `Lessons.vue` | Nomor `text-2xl` tebal Abu-2 (dekoratif, `aria-hidden`), judul `text-xl` tebal primer bila bertautan (tanpa tautan: `ink`), tanggal Abu-3. Butir aktif: nomor dalam lingkaran primer (atau `--color-konten`) dan keterangan pembaca layar. Kolom nomor selebar nomor terpanjang, jadi bisa berisi jam (tata ibadah) |
+| `KartuInfo` | `publishingInfo` | `rounded` 4px, `p-4`, `bg-surface-2`, hover lebih gelap (`--color-line`), *chevron* dalam lingkaran bidang tombol (putih di atas primer; hitam di atas putih pada tema Gelap) |
+| `Kredit` | `ResourceCredits` | Nama tebal + peran Abu-3 (`<dl>`: pembaca layar membaca peran lalu nama). Rata kanan di samping sampul (desktop), di bawah (HP) |
 | `Shimmer` | `LoadingList`, `LoadingDetail` | Kerangka abu bergerak 1,2 detik. Mati pada kurangi-gerak (abu statis) |
 | `Link` | Primer, garis bawah saat hover | Tautan isi selalu bergaris bawah (offset 3px). Tautan navigasi bergaris bawah saat hover |
 | `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Switch` | Headless UI | Label selalu terlihat (bukan placeholder). Batas `line-strong`. Pesan galat `danger` di bawah dan diumumkan `aria-live` |
