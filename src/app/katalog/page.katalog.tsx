@@ -1,8 +1,12 @@
 import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/20/solid";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { DaftarBernomor } from "@/components/ui/daftar-bernomor";
+import { KartuInfo } from "@/components/ui/kartu-info";
+import { Kredit } from "@/components/ui/kredit";
 import { LabelGrup } from "@/components/ui/label-grup";
 import { Link } from "@/components/ui/link";
+import { Sampul } from "@/components/ui/sampul";
 import { Memuat, Shimmer, ShimmerDaftar } from "@/components/ui/shimmer";
 
 import { PengaturTampilan } from "./pengatur-tampilan";
@@ -12,6 +16,10 @@ import type { ReactNode } from "react";
 
 // Katalog komponen pengganti Storybook (KOS-005). Tidak ikut build produksi:
 // lihat pageExtensions di next.config.ts. Isi di halaman ini adalah CONTOH.
+// Sampul dirujuk lewat URL penerbit (ADR-013), tidak disalin ke repo.
+const SAMPUL_ADVENTECH =
+  "https://raw.githubusercontent.com/Adventech/sabbath-school-lessons/stage/src/in/2026-04/cover.png";
+
 export const metadata: Metadata = {
   title: "Katalog komponen",
   robots: { index: false, follow: false },
@@ -82,6 +90,95 @@ export default function Katalog() {
       <Bagian judul="LabelGrup">
         <LabelGrup judul="Sabat ini" level={3} />
         <LabelGrup judul="Kegiatan mendatang" level={3} lihatSemua={{ href: "/" }} />
+      </Bagian>
+
+      <Bagian judul="Sampul">
+        <Baris label="Folio: gambar dari URL penerbit, warna konten, gambar gagal">
+          <Sampul
+            judul="Karunia Nubuat"
+            meta="Okt · Nov · Des 2026"
+            gambar={{ src: SAMPUL_ADVENTECH, alt: "" }}
+            href="https://sabbath-school.adventech.io/in/2026-04"
+            eksternal
+          />
+          <Sampul
+            judul="Seri Daniel"
+            meta="Seri khotbah"
+            warnaKonten="var(--color-aksen-1000)"
+            href="/"
+          />
+          <Sampul
+            judul="Warta Sabat"
+            meta="19 Des"
+            gambar={{ src: "/sampul-rusak.png", alt: "" }}
+          />
+        </Baris>
+        <Baris label="Square, tanpa tautan">
+          <Sampul varian="square" judul="Pemuda Advent" meta="Pelayanan" />
+        </Baris>
+        <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <Sampul varian="tile" judul="Kebaktian kebangunan rohani" meta="27 Desember" href="/" />
+          <Sampul
+            varian="tile"
+            judul="Bakti sosial Dorkas"
+            meta="3 Januari"
+            warnaKonten="var(--color-aksen-800)"
+            href="/"
+          />
+        </div>
+        <Sampul varian="banner" judul="Kemah Pathfinder" meta="Banner" />
+      </Bagian>
+
+      <Bagian judul="DaftarBernomor">
+        <Baris label="Pelajaran (butir aktif dalam lingkaran)">
+          <DaftarBernomor
+            className="max-w-baca"
+            labelAktif="minggu ini"
+            butir={[
+              { nomor: 11, judul: "Nubuat dan sejarah", href: "/", keterangan: "5–11 Des" },
+              {
+                nomor: 12,
+                judul: "Wahyu nubuat akhir zaman",
+                href: "/",
+                keterangan: "12–18 Des",
+                aktif: true,
+              },
+              { nomor: 13, judul: "Berkat dari Firman", href: "/", keterangan: "19–25 Des" },
+            ]}
+          />
+        </Baris>
+        <Baris label="Tata ibadah (nomor berupa jam, tanpa tautan)">
+          <DaftarBernomor
+            className="max-w-baca"
+            butir={[
+              { nomor: "09.00", judul: "Sekolah Sabat", keterangan: "Lagu 12 · Petugas contoh" },
+              { nomor: "10.45", judul: "Ibadah khotbah", keterangan: "Lagu 214 · Petugas contoh" },
+            ]}
+          />
+        </Baris>
+      </Bagian>
+
+      <Bagian judul="KartuInfo">
+        <div className="grid max-w-baca gap-3">
+          <KartuInfo judul="Tentang pelajaran ini" deskripsi="Penerbit dan atribusi" href="/" />
+          <KartuInfo
+            judul="Sabbath School"
+            href="https://sabbath-school.adventech.io/in"
+            eksternal
+          />
+        </div>
+      </Bagian>
+
+      <Bagian judul="Kredit">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          <Sampul judul="Seri Daniel" meta="Seri khotbah" level={3} />
+          <Kredit
+            orang={[
+              { nama: "Nama Pengkhotbah (contoh)", peran: "Pengkhotbah" },
+              { nama: "Nama Penyunting (contoh)", peran: "Penyunting" },
+            ]}
+          />
+        </div>
       </Bagian>
 
       <Bagian judul="Shimmer">
