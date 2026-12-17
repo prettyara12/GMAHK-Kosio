@@ -11,10 +11,4 @@ describe("Beranda (placeholder)", () => {
     expect(judul).toHaveLength(1);
     expect(judul[0]).toHaveTextContent("Jemaat Kosio");
   });
-
-  it("membungkus isi dalam landmark main", () => {
-    render(<Beranda />);
-
-    expect(screen.getByRole("main")).toBeInTheDocument();
-  });
 });

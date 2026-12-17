@@ -10,6 +10,20 @@ test.describe("Smoke beranda", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   });
 
+  test("memakai tata letak publik: lewati, header, isi utama, footer", async ({ page }, info) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("main")).toHaveAttribute("id", "utama");
+    await expect(page.getByRole("contentinfo")).toBeAttached();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Lewati ke isi utama" })).toBeFocused();
+
+    const navBawah = page.getByRole("navigation", { name: "Navigasi bawah" });
+    if (info.project.name.startsWith("hp")) await expect(navBawah).toBeVisible();
+    else await expect(navBawah).toBeHidden();
+  });
+
   test("tidak bisa digeser menyamping", async ({ page }) => {
     await page.goto("/");
 

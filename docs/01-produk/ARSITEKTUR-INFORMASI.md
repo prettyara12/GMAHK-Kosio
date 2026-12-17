@@ -48,7 +48,9 @@
 
 - `[Aa]` membuka **Opsi Baca** ala Adventech: tema Terang · Sepia · Gelap · Otomatis, huruf PT Serif/Lato, ukuran 5 langkah, kontras tinggi, kurangi gerak.
 - Header transparan di atas Langit. Setelah scroll menjadi solid putih dengan garis tipis, tanpa blur dekoratif.
-- **HP:** bilah bawah tetap (*bottom nav*) berisi 4 tujuan: **Beranda · Ibadah · Warta · Menu**. Jangkauan jempol lebih baik, dan lansia tidak perlu mencari ikon hamburger di pojok.
+- **HP:** bilah bawah tetap (*bottom nav*) berisi 4 tujuan: **Beranda · Ibadah · Warta · Menu**. Jangkauan jempol lebih baik, dan lansia tidak perlu mencari ikon hamburger di pojok. "Menu" membuka seluruh navigasi di atas dalam *sheet*.
+- **Tablet (768–1023px):** belum ada ruang untuk lima tautan, dan bilah bawah sudah tidak tampil. Header memakai tombol "Menu" (sheet yang sama) dan tombol "Rencanakan kunjungan".
+- Struktur navigasi disimpan di satu tempat (`src/lib/navigasi.ts`) dan dipakai Header, NavBawah, menu, dan Footer. Tautan ke halaman R1–R3 sudah disiapkan meski halamannya belum ada.
 - Footer: alamat, jam ibadah, kontak, media sosial, persembahan, privasi, tautan Portal Pengurus (kecil).
 
 ## 3. Blok konten per halaman
