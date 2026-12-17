@@ -29,7 +29,12 @@ test("semua tombol dan tautan-tombol setinggi minimal 44px", async ({ page }) =>
     .locator(
       "main button:not([role=checkbox]), main a.rounded-full, main a[href]:has(svg.size-4), main a.bg-surface-2",
     )
-    .evaluateAll((el) => el.map((e) => Math.round(e.getBoundingClientRect().height)));
+    .evaluateAll((el) =>
+      el
+        // Lewati yang tersembunyi di lebar ini (mis. ajakan Header di HP).
+        .filter((e) => e.getClientRects().length > 0)
+        .map((e) => Math.round(e.getBoundingClientRect().height)),
+    );
   expect(tinggi.length).toBeGreaterThan(5);
   for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
 });
@@ -146,7 +151,7 @@ test("dialog mengunci fokus, lolos axe di tema gelap, dan Esc menutupnya", async
     document.documentElement.setAttribute("data-gerak", "kurang");
     document.documentElement.setAttribute("data-tema", "gelap");
   });
-  const pemicu = page.getByRole("button", { name: "Opsi baca" });
+  const pemicu = page.getByRole("button", { name: "Opsi baca", exact: true });
   const dialog = page.getByRole("dialog", { name: "Opsi baca" });
   await expect(async () => {
     await pemicu.click();
@@ -203,4 +208,85 @@ test("toast muncul di dalam layar HP dan bisa ditutup", async ({ page }) => {
 
   await toast.first().getByRole("button", { name: "Tutup" }).click();
   await expect(toast).toHaveCount(0);
+});
+
+test("header: HP hanya lockup dan Aa, desktop menampilkan navigasi dan ajakan", async ({
+  page,
+}, info) => {
+  await page.goto("/katalog");
+  const header = page.locator("main header:has(nav[aria-label=Utama])");
+  const nav = header.getByRole("navigation", { name: "Utama" });
+  const ajakan = header.getByRole("link", { name: "Rencanakan kunjungan" });
+  await expect(header.getByRole("button", { name: "Opsi baca (Aa)" })).toBeVisible();
+
+  if (info.project.name.startsWith("hp")) {
+    await expect(nav).toBeHidden();
+    await expect(ajakan).toBeHidden();
+    await expect(header.getByText("Gereja Masehi Advent Hari Ketujuh")).toHaveClass(/sr-only/);
+  } else {
+    await expect(nav).toBeVisible();
+    await expect(ajakan).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Ibadah" })).toHaveAttribute("aria-current", "page");
+  }
+  const garis = await header.evaluate((h) => getComputedStyle(h).borderBottomWidth);
+  expect(garis).toBe("1px");
+});
+
+test("grid 7 hari: tujuh kolom sama lebar di desktop, kolom Sabat kosong", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/katalog");
+  const daftar = page.getByRole("list", { name: "Jadwal Minggu sampai Jumat (contoh)" });
+  const sabat = page.locator("[data-kolom-sabat]");
+
+  await expect(sabat).toBeVisible();
+  await expect(sabat).toHaveText("");
+  const lebar = await daftar
+    .locator(":scope > li:not([data-kolom-sabat])")
+    .evaluateAll((el) => el.map((e) => Math.round(e.getBoundingClientRect().width)));
+  const lebarSabat = await sabat.evaluate((e) => Math.round(e.getBoundingClientRect().width));
+  expect(lebar).toHaveLength(6);
+  for (const l of lebar) expect(Math.abs(l - lebarSabat)).toBeLessThanOrEqual(1);
+});
+
+test("grid 7 hari di HP: kolom hari digeser, kolom Sabat disembunyikan", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/katalog");
+  const daftar = page.getByRole("list", { name: "Jadwal Minggu sampai Jumat (contoh)" });
+
+  await expect(page.locator("[data-kolom-sabat]")).toBeHidden();
+  const gulir = await daftar.evaluate((d) => {
+    const wadah = d.parentElement!; // wadah gulir
+    return { isi: wadah.scrollWidth, lebar: wadah.clientWidth };
+  });
+  expect(gulir.isi).toBeGreaterThan(gulir.lebar);
+  const halaman = await page.evaluate(() => ({
+    gulir: document.documentElement.scrollWidth,
+    layar: document.documentElement.clientWidth,
+  }));
+  expect(halaman.gulir).toBeLessThanOrEqual(halaman.layar);
+});
+
+test("teks tombol 14px tebal dengan tracking .06em (bukan ukuran isi)", async ({ page }) => {
+  await page.goto("/katalog");
+  const gaya = await page
+    .getByRole("button", { name: "Simpan" })
+    .first()
+    .evaluate((b) => {
+      const g = getComputedStyle(b);
+      return { ukuran: g.fontSize, tracking: g.letterSpacing, tebal: g.fontWeight };
+    });
+  expect(gaya).toEqual({ ukuran: "14px", tracking: "0.84px", tebal: "700" });
+});
+
+test("grid 7 hari kembali ke mode geser pada ukuran baca 150% di desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/katalog");
+  await page.getByLabel("Ukuran baca").selectOption("150");
+
+  await expect(page.locator("[data-kolom-sabat]")).toBeHidden();
+  const judul = await page
+    .getByRole("list", { name: "Jadwal Minggu sampai Jumat (contoh)" })
+    .getByRole("heading")
+    .evaluateAll((el) => el.map((h) => h.scrollWidth <= h.clientWidth));
+  expect(judul.every(Boolean)).toBe(true);
 });

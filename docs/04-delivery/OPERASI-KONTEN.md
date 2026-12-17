@@ -17,7 +17,7 @@
 | 9 | Info "Rencanakan kunjungan": parkir, layanan anak, pakaian, durasi, FAQ | Ketua + diakon | Teks | ☐ |
 | 10 | Informasi persembahan resmi: rekening atas nama gereja/organisasi, QRIS resmi | Bendahara + Ketua | Dokumen terverifikasi | ☐ |
 | 11 | Daftar orang yang mendapat peran di Portal Pengurus | Ketua | Nama + email | ☐ |
-| 12 | Logo/lockup: konfirmasi pemakaian *entity identifier* resmi | Ketua | — | ☐ |
+| 12 | Logo/lockup: konfirmasi pemakaian *entity identifier* resmi. Berkas SVG simbol resmi (versi gelap dan putih) dikirim pemilik dan dipasang di `src/lib/identitas.ts` | Ketua | — | ☐ |
 
 ## 2. Ritme mingguan (setelah R2)
 

@@ -87,7 +87,7 @@ export function PenyediaToast({ children }: { children: ReactNode }) {
                   <RadixToast.Action
                     altText={t.aksi.alt}
                     onClick={t.aksi.onClick}
-                    className="-ml-3 inline-flex min-h-[max(2.75rem,44px)] cursor-pointer items-center self-start rounded-full px-3 font-bold text-primary text-tombol uppercase hover:underline"
+                    className="-ml-3 inline-flex min-h-[max(2.75rem,44px)] cursor-pointer items-center self-start rounded-full px-3 teks-tombol font-bold text-primary uppercase hover:underline"
                   >
                     {t.aksi.label}
                   </RadixToast.Action>

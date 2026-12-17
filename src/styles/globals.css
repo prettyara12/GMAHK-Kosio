@@ -2,6 +2,18 @@
 @import "./fonts.css";
 @import "./tokens.css";
 
+/* Tema Gelap aktif: dipilih langsung, atau Otomatis/bawaan saat sistem gelap (tokens.css). */
+@custom-variant gelap {
+  &:where([data-tema="gelap"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-tema]) *, [data-tema="otomatis"] *) {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   html {
     /* Ukuran baca mengubah rem; layout memakai rem dan min() (DESIGN-SYSTEM §3.3). */
@@ -62,6 +74,14 @@
   @variant lg {
     font-size: 1.25rem;
   }
+}
+
+/* Ukuran teks tombol (DESIGN-SYSTEM §3.2). Kelas `text-tombol` tidak bisa dipakai karena
+   bertabrakan dengan warna `--color-tombol`: Tailwind memilih warna, ukurannya hilang. */
+@utility teks-tombol {
+  font-size: var(--text-tombol);
+  line-height: var(--text-tombol--line-height);
+  letter-spacing: var(--text-tombol--letter-spacing);
 }
 
 /* Shimmer memuat (MOTION.md §4.6): sapuan 1,2 detik linear. */

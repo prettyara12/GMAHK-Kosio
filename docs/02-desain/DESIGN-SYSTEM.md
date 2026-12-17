@@ -105,7 +105,7 @@ Kedua font di-*self-host*, dengan subset Latin + Latin Extended, berat Lato 300/
 | --- | --- | --- | --- | --- |
 | `text-xs` | 0,8rem (12,8px) | 1,4 | 400 | **Hanya** catatan hukum di footer. Tidak untuk UI |
 | `text-sm` | 1rem (16px) | 1,5 | 700 kapital | **Label grup**, metadata |
-| `text-tombol` | 0,875rem (14px, **minimum UI**) | 1 | 700 kapital, `tracking` .06em | Tombol pil (Adventech memakai `text-xs` ≈ 12,8px; dinaikkan demi keterbacaan) |
+| `text-tombol` | 0,875rem (14px, **minimum UI**) | 1 | 700 kapital, `tracking` .06em | Tombol pil (Adventech memakai `text-xs` ≈ 12,8px; dinaikkan demi keterbacaan). Di kode dipakai lewat utilitas `teks-tombol`, karena kelas `text-tombol` bertabrakan dengan warna `--color-tombol` dan Tailwind memilih warnanya |
 | `text-base` | 1,125rem (18px) | 1,6 | 400 | **Teks isi** (sama dengan Adventech) |
 | `text-lg` | 1,25rem | 1,5 | 400/300 | Paragraf pembuka (300 hanya di ukuran ini ke atas) |
 | `text-xl` | 1,563rem | 1,3 | 700 | Judul kartu, judul sampul |
@@ -132,7 +132,7 @@ Atribut `data-baca="90" | "112" | "125" | "150"` di `<html>` mengubah `--text-sc
 | Spasi tablet/desktop | Kelipatan 8px untuk padding seksi ≥ 600px | Android `sw600Dimensions` |
 | Container | Maks. 1240px, padding samping 12px (HP) / 96px (lg) | web `px-3 lg:px-24` |
 | Grid sampul | 1 → 2 → 3 → 4 → 5 kolom (sm → 2xl), jarak baris 56px | web `.ss-grid` |
-| Seminggu di Kosio | 7 kolom `minmax(0,1fr)`, jarak 24/32px. Kolom 7 Sabat tanpa teks | Lapisan Kosio |
+| Seminggu di Kosio | 7 kolom `minmax(0,1fr)`, jarak 24/32px. Kolom 7 Sabat tanpa teks. Grid dipakai bila wadahnya ≥ 64rem (container query dalam rem, jadi ikut ukuran baca); lebih sempit dari itu kolom hari digeser horizontal dan kolom Sabat disembunyikan (prototipe) | Lapisan Kosio |
 | Radius | `--radius-sampul` 4px (`rounded`) · `--radius-menu` 6px (`rounded-md`) · `--radius-panel` 8px (`rounded-lg`) · pil `9999px` (tombol, chip, ikon bulat) | web |
 | Bayangan sampul | `0 10px 15px -3px rgb(156 163 175 / .5), 0 4px 6px -4px rgb(156 163 175 / .5)` | web `shadow-lg shadow-gray-400` |
 | Bayangan ajakan | `0 20px 30px 0 rgb(0 0 0 / .20)` | adventech.io `.adventech-hero-cta` |
@@ -196,7 +196,7 @@ Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang dis
 
 | Komponen | Pola Adventech | Spesifikasi Kosio |
 | --- | --- | --- |
-| `Button` | Pil primer, tebal, kapital `tracking-wider` | Varian `utama` (primer, teks putih, hover `primary-hover` + `drop-shadow-lg` 200ms), `garis` (garis 2px primer, seperti `btn-outline` adventech.io), `teks`, `ajakan` (utama + `--shadow-ajakan`, satu per halaman). Teks `text-tombol` (14px) tebal kapital `tracking-[.06em]`. Tinggi min 44px (48px di ukuran ≥ 125%) |
+| `Button` | Pil primer, tebal, kapital `tracking-wider` | Varian `utama` (primer, teks putih, hover `primary-hover` + `drop-shadow-lg` 200ms), `garis` (garis 2px primer, seperti `btn-outline` adventech.io), `teks`, `ajakan` (utama + `--shadow-ajakan`, satu per halaman). Teks `teks-tombol` (14px) tebal kapital `tracking-[.06em]`. Tinggi min 44px (48px di ukuran ≥ 125%) |
 | `LabelGrup` | `.feed-group` + "See All ›" | Label kapital primer di kiri. Tautan "Lihat semua ›" di kanan menjadi bidang primer saat hover |
 | `Sampul` | `folio` / `square` / `tile` / `banner` | Gambar + radius 4px + `--shadow-sampul`. Judul `text-xl` tebal, meta kapital `text-sm` Abu-3. Hover naik 4px (hanya bila bertautan). Tanpa gambar atau gambar gagal dimuat: panel `--color-konten` (bawaan aksen-800) berisi judul putih, `aria-hidden` |
 | `DaftarBernomor` | Daftar pelajaran `Lessons.vue` | Nomor `text-2xl` tebal Abu-2 (dekoratif, `aria-hidden`), judul `text-xl` tebal primer bila bertautan (tanpa tautan: `ink`), tanggal Abu-3. Butir aktif: nomor dalam lingkaran primer (atau `--color-konten`) dan keterangan pembaca layar. Kolom nomor selebar nomor terpanjang, jadi bisa berisi jam (tata ibadah) |
@@ -211,8 +211,10 @@ Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang dis
 
 | Komponen | Catatan |
 | --- | --- |
-| `AdventistSymbol` | SVG resmi, tanpa modifikasi |
-| `Header` | Pola `Header.vue`: logo 36px + nama dua baris tebal ("Gereja Masehi Advent Hari Ketujuh" / "Jemaat Kosio"), tautan + `Aa` + tombol ajakan di kanan, `border-b` `--color-line` |
+| `AdventistSymbol` | SVG resmi, tanpa modifikasi. **Implementasi (KOS-006):** berkas resmi hanya dari pemilik, ditampilkan apa adanya lewat `<img>` (CSS halaman tidak bisa mewarnai ulang), tinggi 36px, versi putih untuk tema Gelap. Lokasi berkas di `src/lib/identitas.ts`; selama berkas belum ada, komponen tidak menampilkan apa pun (tanpa logo pengganti) |
+| `EntityLockup` | Simbol + nama dua baris tebal 14px ("Gereja Masehi Advent Hari Ketujuh" / "Jemaat Kosio"), tanpa patah baris. Di HP hanya "Jemaat Kosio" yang tampil, nama lengkap tetap dibacakan. Simbol di dalamnya dekoratif (`alt=""`) |
+| `Header` | Pola `Header.vue`: logo 36px + nama dua baris tebal ("Gereja Masehi Advent Hari Ketujuh" / "Jemaat Kosio"), tautan + `Aa` + tombol ajakan di kanan, `border-b` `--color-line`. **Implementasi (KOS-006):** selebar layar dengan padding `max(5vw, 12px)` (prototipe). Tautan tebal `ink` tampil mulai 1024px, halaman aktif `primary` bergaris bawah (`aria-current`). Tombol ajakan tampil di 768–1023px dan mulai 1280px; di 1024–1279px tempatnya dipakai navigasi (tautan "Kunjungi" menuju tujuan yang sama). `TombolAa`: lingkaran 44px bergaris 2px warna teks, nama "Opsi baca (Aa)". Transparan → solid di atas Langit: KOS-007 |
+| `CreationGrid` + `KolomHari` | Grid 7 hari (§4). Kolom hari: panel `rounded-lg` bergaris `line`, judul Lato 900, hari ini bidang tombol + naik 4px (`aria-current="date"`). Kolom Sabat `surface-2`, `aria-hidden`, dan **menolak teks**: isi bertek tidak dirender dan memicu peringatan di mode pengembangan |
 | `Footer` | Bidang `aksen-900` (adventech.io memakai hitam). Teks putih, sekunder `aksen-50` |
 
 ### 5.3 Domain
