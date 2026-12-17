@@ -2,6 +2,8 @@ import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/20/solid";
 
 import { CreationGrid, KolomHari } from "@/components/identitas/creation-grid";
 import { EntityLockup } from "@/components/identitas/entity-lockup";
+import { Band } from "@/components/tata-letak/band";
+import { Footer } from "@/components/tata-letak/footer";
 import { Header, TombolAa } from "@/components/tata-letak/header";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -58,10 +60,22 @@ export default function Katalog() {
           <Header
             tautan={[
               { label: "Kunjungi", href: "/katalog#kunjungi" },
-              { label: "Ibadah", href: "/katalog" },
+              {
+                label: "Ibadah",
+                anak: [
+                  { label: "Jadwal ibadah", href: "/katalog" },
+                  { label: "Warta jemaat", href: "/katalog#warta" },
+                ],
+              },
               { label: "Kegiatan", href: "/katalog#kegiatan" },
               { label: "Khotbah", href: "/katalog#khotbah" },
-              { label: "Tentang", href: "/katalog#tentang" },
+              {
+                label: "Tentang",
+                anak: [
+                  { label: "Tentang kami", href: "/katalog#tentang" },
+                  { label: "Kontak", href: "/katalog#kontak" },
+                ],
+              },
             ]}
             aktif="/katalog"
             ajakan={{ label: "Rencanakan kunjungan", href: "/katalog#kunjungi" }}
@@ -88,6 +102,49 @@ export default function Katalog() {
               <AcaraHari jam="18.00" nama="Vesper (contoh)" />
             </KolomHari>
           </CreationGrid>
+        </div>
+      </Bagian>
+
+      <Bagian judul="Tata letak">
+        <p className="max-w-baca">
+          Header transparan di atas Langit, tautan lewati, dan NavBawah HP terlihat utuh di{" "}
+          <Link href="/katalog/tata-letak">contoh halaman penuh</Link>.
+        </p>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-bold text-ink-strong">Band: polos, aksen-800, aksen-900</p>
+          <div className="-mx-3 overflow-hidden rounded-panel ring-1 ring-line lg:mx-0">
+            <Band aria-label="Contoh band polos">
+              <LabelGrup judul="Polos" level={3} className="mb-2" />
+              <p className="max-w-baca">Latar halaman, untuk sebagian besar seksi.</p>
+            </Band>
+            <Band bidang="aksen-800" aria-label="Contoh band aksen-800">
+              <LabelGrup
+                judul="Contoh band warta"
+                level={3}
+                className="mb-2"
+                lihatSemua={{ href: "/katalog" }}
+              />
+              <p className="text-3xl font-black text-ink">Bidang tenang aksen-800</p>
+              <p className="mt-2 max-w-baca">
+                Judul putih, isi aksen-50, <Link href="/katalog">tautan putih</Link>, dan tombol
+                putih.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-4">
+                <Button>Unduh warta</Button>
+                <Button varian="garis">Bagikan</Button>
+              </div>
+            </Band>
+            <Band bidang="aksen-900" aria-label="Contoh band aksen-900">
+              <p className="font-bold text-ink">Bidang tergelap aksen-900</p>
+              <p className="mt-2 max-w-baca">Dipakai footer dan langit malam.</p>
+            </Band>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-bold text-ink-strong">Footer</p>
+          <div className="-mx-3 overflow-hidden rounded-panel lg:mx-0">
+            <Footer catatan="Isi footer ini contoh." />
+          </div>
         </div>
       </Bagian>
 

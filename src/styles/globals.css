@@ -21,6 +21,9 @@
     background-color: var(--color-bg);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Sasaran tautan (#…) tidak tertutup header yang menempel (prototipe: 80px, ikut rem). */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: var(--tinggi-nav-bawah, 0px);
   }
 
   body {

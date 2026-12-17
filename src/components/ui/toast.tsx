@@ -104,7 +104,7 @@ export function PenyediaToast({ children }: { children: ReactNode }) {
         })}
         <RadixToast.Viewport
           label="Notifikasi ({hotkey})"
-          className="fixed inset-x-0 bottom-0 z-50 m-0 flex list-none flex-col gap-2 p-3 outline-none md:left-auto md:w-[min(26rem,100%)] md:p-6"
+          className="fixed inset-x-0 bottom-(--tinggi-nav-bawah,0px) z-50 m-0 flex list-none flex-col gap-2 p-3 outline-none md:left-auto md:w-[min(26rem,100%)] md:p-6"
         />
       </RadixToast.Provider>
     </KonteksToast.Provider>

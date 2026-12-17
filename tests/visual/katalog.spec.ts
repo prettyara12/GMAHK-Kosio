@@ -66,6 +66,8 @@ test("sampul yang gambarnya gagal dimuat diganti panel berwarna", async ({ page 
   await page.goto("/katalog");
   // Kartu = induk dari blok teks yang berisi judul.
   const kartu = page.getByRole("heading", { name: "Warta Sabat" }).locator("xpath=../..");
+  // Gambar sampul dimuat malas: gulir ke kartu agar gambarnya dicoba (lalu gagal).
+  await kartu.scrollIntoViewIfNeeded();
 
   await expect(kartu.locator("img")).toHaveCount(0);
   await expect(kartu.locator('[aria-hidden="true"]', { hasText: "Warta Sabat" })).toBeVisible();
@@ -225,8 +227,11 @@ test("header: HP hanya lockup dan Aa, desktop menampilkan navigasi dan ajakan", 
     await expect(header.getByText("Gereja Masehi Advent Hari Ketujuh")).toHaveClass(/sr-only/);
   } else {
     await expect(nav).toBeVisible();
-    await expect(ajakan).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Ibadah" })).toHaveAttribute("aria-current", "page");
+    // Header katalog selebar kolom isi (~65rem): batas lebar Header adalah container query,
+    // jadi di 64–80rem ajakan memberi tempat untuk navigasi. Lihat tata-letak.spec.ts.
+    await expect(ajakan).toBeHidden();
+    // Halaman aktif ada di grup Ibadah: pemicu grupnya ikut ditandai.
+    await expect(nav.getByRole("button", { name: "Ibadah" })).toHaveAttribute("data-aktif", "");
   }
   const garis = await header.evaluate((h) => getComputedStyle(h).borderBottomWidth);
   expect(garis).toBe("1px");

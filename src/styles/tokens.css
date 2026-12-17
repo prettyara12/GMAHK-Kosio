@@ -189,6 +189,47 @@ html[data-tema="gelap"] {
   }
 }
 
+/*
+ * ---- Skema bidang (DESIGN-SYSTEM §2.6): token semantik ditimpa di dalam satu bidang ----
+ * Komponen di dalamnya (judul, tautan, tombol, fokus) otomatis memakai warna bidang.
+ * Sama di semua tema: kontras putih dan aksen-50 di atas aksen-800/900 sudah ≥ 7:1.
+ */
+.skema-aksen-800,
+.skema-aksen-900 {
+  --color-ink: var(--color-white);
+  --color-ink-strong: var(--color-white);
+  --color-ink-body: var(--color-aksen-50);
+  --color-ink-faint: var(--color-aksen-50);
+  --color-surface-2: rgb(255 255 255 / 0.1); /* turunan: sorotan di bidang gelap */
+  --color-line: rgb(255 255 255 / 0.14); /* prototipe footer .kaki */
+  --color-line-strong: var(--color-aksen-50);
+  --color-primary: var(--color-white);
+  --color-primary-hover: var(--color-aksen-50);
+  --color-tombol: var(--color-white); /* prototipe .btn-putih */
+  --color-tombol-hover: var(--color-aksen-50);
+  --color-tombol-teks: var(--color-aksen-800);
+  --color-fokus: var(--color-white);
+  color-scheme: dark;
+}
+.skema-aksen-800 {
+  --color-bg: var(--color-aksen-800); /* band warta, bidang ajakan */
+}
+.skema-aksen-900 {
+  --color-bg: var(--color-aksen-900); /* footer */
+}
+
+/*
+ * Header transparan di atas Langit (MOTION §4.4). Warna teks mengikuti langit, bukan tema:
+ * Langit (KOS-102) mengisi --sky-ink per keadaan (bersama --sky-top dan --sky-bottom, §2.4). Bawaannya tinta langit siang (abu-5),
+ * sama dengan keadaan langit tanpa JS.
+ */
+.skema-langit {
+  --color-ink: var(--sky-ink, var(--color-abu-5));
+  --color-primary: var(--sky-ink, var(--color-abu-5));
+  --color-fokus: var(--sky-ink, var(--color-abu-5));
+  --color-surface-2: rgb(127 127 127 / 0.15); /* prototipe .aa:hover */
+}
+
 /* ---- Ukuran baca: slider 5 langkah Adventech (bawaan 100) ---- */
 html[data-baca="90"] {
   --text-scale: 0.9;

@@ -86,6 +86,18 @@ Token `--sky-top` dan `--sky-bottom` diisi server, lalu diperbarui setiap menit 
 
 Cincin fokus 2px dengan offset 2px: `--color-primary` di latar terang (7,18:1) dan putih di latar gelap atau langit malam. Outline tidak boleh dihapus tanpa pengganti.
 
+### 2.6 Skema bidang
+
+Bidang aksen tidak memberi warna satu per satu. Kelas skema di `tokens.css` menimpa token semantik di dalam bidang itu, sehingga judul, isi, tautan, tombol, dan cincin fokus di dalamnya ikut berubah. Nilainya sama di semua tema.
+
+| Skema | Latar | Judul / isi | Tautan, fokus | Tombol utama | Dipakai |
+| --- | --- | --- | --- | --- | --- |
+| `skema-aksen-800` | aksen-800 | putih / aksen-50 | putih | putih, teks aksen-800, hover aksen-50 (prototipe `.btn-putih`) | Band warta, bidang ajakan |
+| `skema-aksen-900` | aksen-900 | putih / aksen-50 | putih | sama | Footer |
+| `skema-langit` | transparan | `--sky-ink` (bawaan abu-5, tinta langit siang) | `--sky-ink` | tidak berubah | Header transparan di atas Langit |
+
+Garis di bidang aksen memakai putih 14% (prototipe footer). Catatan kaki footer memakai aksen-50, bukan `#B9D9E2` dari prototipe, agar tidak menambah warna. `--sky-ink` diisi komponen Langit (KOS-102) bersama `--sky-top` dan `--sky-bottom`.
+
 ## 3. Tipografi
 
 ### 3.1 Keluarga
@@ -97,7 +109,7 @@ Cincin fokus 2px dengan offset 2px: `--color-primary` di latar terang (7,18:1) d
 
 Kedua font di-*self-host*, dengan subset Latin + Latin Extended, berat Lato 300/400/700/900 + 400 italic, dan PT Serif 400/700 + 400 italic. Gunakan `font-display: swap` dan fallback dengan metrik yang disesuaikan agar CLS ≈ 0. Preload maksimal dua berkas: Lato 400 dan Lato 900.
 
-**Implementasi (KOS-004):** berkas diambil dari paket `@fontsource/lato` dan `@fontsource/pt-serif` (Lato versi Google Fonts, bukan Lato 2.0; keputusan pemilik). `npm run font:siapkan` menyalinnya ke `public/fonts/v<versi>/` (di-cache `immutable`), lalu menulis `src/styles/fonts.css` berisi `@font-face` dengan `unicode-range` per subset dan fallback `"Lato Fallback"`/`"PT Serif Fallback"` yang metriknya dihitung dengan algoritma `next/font` (`adjustFontFallback`). `next/font/local` tidak dipakai karena tidak mendukung `unicode-range` per berkas dan selalu mem-*preload* semua berkas satu keluarga. Preload Lato 400/900 dikirim lewat `preload()` React (header `Link`).
+**Implementasi (KOS-004):** berkas diambil dari paket `@fontsource/lato` dan `@fontsource/pt-serif` (Lato versi Google Fonts, bukan Lato 2.0; keputusan pemilik). `npm run font:siapkan` menyalinnya ke `public/fonts/v<versi>/` (di-cache `immutable`), lalu menulis `src/styles/fonts.css` berisi `@font-face` dengan `unicode-range` per subset dan fallback `"Lato Fallback"`/`"PT Serif Fallback"` yang metriknya dihitung dengan algoritma `next/font` (`adjustFontFallback`). Setiap fallback punya dua wajah: berat 400 (Arial/Times New Roman, dikalibrasi ke berkas 400) dan 700 (Arial Bold/Times New Roman Bold, dikalibrasi ke berkas 700), masing-masing dengan Liberation Sans/Serif sebagai padanan Linux yang bermetrik sama. Tanpa wajah tebal, teks tebal di header bergeser saat font dimuat (temuan KOS-007). `next/font/local` tidak dipakai karena tidak mendukung `unicode-range` per berkas dan selalu mem-*preload* semua berkas satu keluarga. Preload Lato 400/900 dikirim lewat `preload()` React (header `Link`).
 
 ### 3.2 Skala (nama sama dengan Adventech, rasio ×1,25)
 
@@ -131,6 +143,7 @@ Atribut `data-baca="90" | "112" | "125" | "150"` di `<html>` mengubah `--text-sc
 | Spasi dasar | 4px. Skala: 4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 96 | Android `grid_1..8` (4–32dp) |
 | Spasi tablet/desktop | Kelipatan 8px untuk padding seksi ≥ 600px | Android `sw600Dimensions` |
 | Container | Maks. 1240px, padding samping 12px (HP) / 96px (lg) | web `px-3 lg:px-24` |
+| Band (seksi selebar layar) | Padding atas-bawah `clamp(48px, 7vw, 96px)`, samping `max(5vw, 12px)` plus area aman, isi maks. 1240px. Padding samping sama dengan Header (prototipe `.band`) | Prototipe Kosio |
 | Grid sampul | 1 → 2 → 3 → 4 → 5 kolom (sm → 2xl), jarak baris 56px | web `.ss-grid` |
 | Seminggu di Kosio | 7 kolom `minmax(0,1fr)`, jarak 24/32px. Kolom 7 Sabat tanpa teks. Grid dipakai bila wadahnya ≥ 64rem (container query dalam rem, jadi ikut ukuran baca); lebih sempit dari itu kolom hari digeser horizontal dan kolom Sabat disembunyikan (prototipe) | Lapisan Kosio |
 | Radius | `--radius-sampul` 4px (`rounded`) · `--radius-menu` 6px (`rounded-md`) · `--radius-panel` 8px (`rounded-lg`) · pil `9999px` (tombol, chip, ikon bulat) | web |
@@ -213,9 +226,11 @@ Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang dis
 | --- | --- |
 | `AdventistSymbol` | SVG resmi, tanpa modifikasi. **Implementasi (KOS-006):** berkas resmi hanya dari pemilik, ditampilkan apa adanya lewat `<img>` (CSS halaman tidak bisa mewarnai ulang), tinggi 36px, versi putih untuk tema Gelap. Lokasi berkas di `src/lib/identitas.ts`; selama berkas belum ada, komponen tidak menampilkan apa pun (tanpa logo pengganti) |
 | `EntityLockup` | Simbol + nama dua baris tebal 14px ("Gereja Masehi Advent Hari Ketujuh" / "Jemaat Kosio"), tanpa patah baris. Di HP hanya "Jemaat Kosio" yang tampil, nama lengkap tetap dibacakan. Simbol di dalamnya dekoratif (`alt=""`) |
-| `Header` | Pola `Header.vue`: logo 36px + nama dua baris tebal ("Gereja Masehi Advent Hari Ketujuh" / "Jemaat Kosio"), tautan + `Aa` + tombol ajakan di kanan, `border-b` `--color-line`. **Implementasi (KOS-006):** selebar layar dengan padding `max(5vw, 12px)` (prototipe). Tautan tebal `ink` tampil mulai 1024px, halaman aktif `primary` bergaris bawah (`aria-current`). Tombol ajakan tampil di 768–1023px dan mulai 1280px; di 1024–1279px tempatnya dipakai navigasi (tautan "Kunjungi" menuju tujuan yang sama). `TombolAa`: lingkaran 44px bergaris 2px warna teks, nama "Opsi baca (Aa)". Transparan → solid di atas Langit: KOS-007 |
+| `Header` | Pola `Header.vue`: logo 36px + nama dua baris tebal ("Gereja Masehi Advent Hari Ketujuh" / "Jemaat Kosio"), tautan + `Aa` + tombol ajakan di kanan, `border-b` `--color-line`. **Implementasi (KOS-006):** selebar layar dengan padding `max(5vw, 12px)` (prototipe). Tautan tebal `ink` tampil mulai 1024px, halaman aktif `primary` bergaris bawah (`aria-current`). Tombol ajakan tampil di 768–1023px dan mulai 1280px; di 1024–1279px tempatnya dipakai navigasi (tautan "Kunjungi" menuju tujuan yang sama). `TombolAa`: lingkaran 44px bergaris 2px warna teks, nama "Opsi baca (Aa)". **KOS-007:** grup navigasi (Ibadah, Tentang) membuka `Menu` berisi tautan; pemicu grup yang memuat halaman aktif bergaris bawah `primary`, dan butir aktifnya diberi keterangan "(halaman ini)". Di 768–1023px tautan diganti tombol "Menu" yang membuka seluruh navigasi dalam `Sheet` (di bawah 768px lewat NavBawah). Semua batas lebar Header dan NavBawah adalah container query dalam rem (48/64/80rem = 768/1024/1280px pada ukuran baca 100%), jadi pada 150% di layar 1440px header memakai tombol Menu dan tidak melebar. Header menempel di atas saat digulir (`sticky`). Mode `transparan` (di atas Langit): `fixed`, tanpa latar dan garis, warna `skema-langit` (§2.6), lalu solid setelah 24px gulir. Tanpa JS, header transparan tampil solid. `html` diberi `scroll-padding-top: 5rem` agar sasaran tautan tidak tertutup header |
+| `Band` | Seksi selebar layar (§4) dengan bidang `polos`, `aksen-800`, atau `aksen-900` (skema §2.6). Ritme bidang ARAH-VISUAL §7 |
+| `TautanLewati` | "Lewati ke isi utama" ke `<main id="utama">`: elemen pertama yang dijangkau Tab, tersembunyi di atas layar sampai fokus, lalu tampil sebagai panel `bg` bergaris dengan teks `primary` tebal bergaris bawah |
 | `CreationGrid` + `KolomHari` | Grid 7 hari (§4). Kolom hari: panel `rounded-lg` bergaris `line`, judul Lato 900, hari ini bidang tombol + naik 4px (`aria-current="date"`). Kolom Sabat `surface-2`, `aria-hidden`, dan **menolak teks**: isi bertek tidak dirender dan memicu peringatan di mode pengembangan |
-| `Footer` | Bidang `aksen-900` (adventech.io memakai hitam). Teks putih, sekunder `aksen-50` |
+| `Footer` | Bidang `aksen-900` (adventech.io memakai hitam). Teks putih, sekunder `aksen-50`. **Implementasi (KOS-007):** `Band` `aksen-900`, empat kolom (desktop) → dua (≥ 640px) → satu: identitas + alamat (+ kontak dan media sosial bila diisi), Ibadah, Jemaat, Lainnya. Judul kolom putih tebal, tautan aksen-50 setinggi 44px dengan garis bawah saat hover. Baris kaki `text-xs` di atas garis putih 14%: catatan atribusi Adventech dan tautan kecil "Portal pengurus". Data jemaat datang dari Pengaturan (KOS-101); alamat yang belum diisi tampil "Alamat lengkap menyusul" |
 
 ### 5.3 Domain
 
@@ -233,7 +248,7 @@ Komponen dasar dibangun di atas **Radix UI primitives** (pola shadcn/ui yang dis
 | `TabelMatahariTerbenam` | Bulanan, baris Jumat/Sabtu ditonjolkan aksen-50, siap cetak |
 | `PemutarKhotbah` | Facade YouTube (gambar + tombol putar pil), iframe `youtube-nocookie` dimuat saat diklik |
 | `OpsiBaca` | Pola `ReaderOptions` Adventech: segmen **Terang · Sepia · Gelap · Otomatis**, huruf **PT Serif · Lato**, slider ukuran "Aa — **Aa**" 5 langkah, ditambah kontras tinggi dan kurangi gerak |
-| `NavBawah` | Navigasi bawah HP (4 tujuan), ikon + label, butir aktif primer |
+| `NavBawah` | Navigasi bawah HP (4 tujuan), ikon + label, butir aktif primer. **Implementasi (KOS-007):** tampil di bawah 48rem (768px pada 100%, ikut ukuran baca). Beranda · Ibadah · Warta · Menu (Heroicons outline 24px + label 14px tebal, butir ≥ 56px), latar `bg` bergaris atas `line`, plus area aman bawah. Butir aktif `primary` dengan `aria-current="page"` (awalan URL terpanjang, mis. `/warta/2026-12-19` → Warta). "Menu" membuka seluruh navigasi dalam `Sheet`. Menempel lewat `sticky` di akhir halaman (bukan `fixed`), jadi isi terakhir tidak tertutup; tingginya diumumkan sebagai `--tinggi-nav-bawah` agar Toast muncul di atasnya |
 
 ### 5.4 Portal Pengurus
 

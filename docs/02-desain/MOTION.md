@@ -66,7 +66,7 @@
 
 ### 4.4 Navigasi
 
-- **Header:** transparan di atas langit, lalu menjadi putih dengan `border-b` setelah 24px scroll (`--dur-hover`).
+- **Header:** transparan di atas langit, lalu menjadi putih dengan `border-b` setelah 24px scroll (`--dur-hover`). Pemantau gulir memakai `requestAnimationFrame` dan listener pasif (`KulitHeader`). Tanpa JS, header langsung solid.
 - **Menu/popover:** masuk `--dur-masuk` (skala .95 → 1, *opacity* 0 → 1), keluar `--dur-keluar`. Untuk komponen Radix (pilihan `Select`, nanti `Menu`/`Popover`) gerak ini tersedia sebagai utilitas `menu-gerak` di `globals.css`, berbasis `data-state`.
 - **Sheet HP:** naik dari bawah 200ms *ease-out*, turun 150ms *ease-in* (utilitas `sheet-gerak`).
 - **Scrim dialog dan sheet:** hanya *opacity*, masuk `--dur-masuk` dan keluar `--dur-keluar` (utilitas `scrim-gerak`). Panel `Dialog` dan `Toast` memakai `menu-gerak`.
