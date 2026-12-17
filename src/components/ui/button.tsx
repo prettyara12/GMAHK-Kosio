@@ -16,7 +16,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 export type VarianTombol = "utama" | "garis" | "teks" | "ajakan";
 
 const DASAR =
-  "inline-flex min-h-[max(2.75rem,44px)] cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-tombol font-bold uppercase select-none " +
+  "inline-flex min-h-[max(2.75rem,44px)] cursor-pointer items-center justify-center gap-2 rounded-full px-6 teks-tombol font-bold uppercase select-none " +
   "transition-[background-color,color,box-shadow,filter,transform] duration-(--dur-hover) ease-keluar " +
   "active:scale-[.98] active:duration-100 " +
   "disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 " +

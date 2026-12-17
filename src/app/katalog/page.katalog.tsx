@@ -1,8 +1,12 @@
 import { CalendarDaysIcon, MapPinIcon } from "@heroicons/react/20/solid";
 
+import { CreationGrid, KolomHari } from "@/components/identitas/creation-grid";
+import { EntityLockup } from "@/components/identitas/entity-lockup";
+import { Header, TombolAa } from "@/components/tata-letak/header";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DaftarBernomor } from "@/components/ui/daftar-bernomor";
+import { Dialog } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { KartuInfo } from "@/components/ui/kartu-info";
 import { Kredit } from "@/components/ui/kredit";
@@ -40,6 +44,52 @@ export default function Katalog() {
         </p>
         <PengaturTampilan />
       </header>
+
+      <Bagian judul="Identitas">
+        <Baris label="EntityLockup">
+          <EntityLockup href="/" />
+        </Baris>
+        <p className="max-w-baca text-sm">
+          Simbol resmi Advent belum tampil karena berkas resminya belum diterima. Komponen
+          AdventistSymbol tidak menampilkan logo pengganti (lihat src/lib/identitas.ts).
+        </p>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-bold text-ink-strong">Header</p>
+          <Header
+            tautan={[
+              { label: "Kunjungi", href: "/katalog#kunjungi" },
+              { label: "Ibadah", href: "/katalog" },
+              { label: "Kegiatan", href: "/katalog#kegiatan" },
+              { label: "Khotbah", href: "/katalog#khotbah" },
+              { label: "Tentang", href: "/katalog#tentang" },
+            ]}
+            aktif="/katalog"
+            ajakan={{ label: "Rencanakan kunjungan", href: "/katalog#kunjungi" }}
+            opsiBaca={
+              <Dialog
+                pemicu={<TombolAa />}
+                judul="Opsi baca"
+                deskripsi="Opsi Baca lengkap dibuat di KOS-113 (contoh)."
+              />
+            }
+          />
+        </div>
+        <div className="flex flex-col gap-3">
+          <p className="text-sm font-bold text-ink-strong">CreationGrid (Seminggu di Kosio)</p>
+          <CreationGrid label="Jadwal Minggu sampai Jumat (contoh)">
+            <KolomHari nama="Minggu" />
+            <KolomHari nama="Senin" />
+            <KolomHari nama="Selasa" />
+            <KolomHari nama="Rabu" aktif>
+              <AcaraHari jam="18.30" nama="Ibadah doa (contoh)" />
+            </KolomHari>
+            <KolomHari nama="Kamis" />
+            <KolomHari nama="Jumat">
+              <AcaraHari jam="18.00" nama="Vesper (contoh)" />
+            </KolomHari>
+          </CreationGrid>
+        </div>
+      </Bagian>
 
       <Bagian judul="Button">
         <Baris label="Varian">
@@ -260,6 +310,16 @@ function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
       </h2>
       {children}
     </section>
+  );
+}
+
+function AcaraHari({ jam, nama }: { jam: string; nama: string }) {
+  return (
+    <ul className="flex flex-col gap-2 text-sm">
+      <li>
+        <time className="block font-bold">{jam}</time> {nama}
+      </li>
+    </ul>
   );
 }
 
