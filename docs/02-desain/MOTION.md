@@ -18,6 +18,8 @@
 | `--dur-keluar` | 75ms | Adventech `MenuItems` (leave) | Menu, popover, dialog menutup |
 | `--dur-masuk` | 100ms | Adventech `MenuItems` (enter) | Menu, popover, dialog membuka (skala .95 → 1 + *opacity*) |
 | `--dur-hover` | 200ms | Adventech tombol `duration-200` | Hover/fokus tombol, chip |
+| `--dur-sheet-naik` | 200ms | Kosio (§4.4) | Sheet HP naik dari bawah (*ease-out*) |
+| `--dur-sheet-turun` | 150ms | Kosio (§4.4) | Sheet HP turun (*ease-in*) |
 | `--dur-angkat` | 250ms | adventech.io `.adventech-download-link` | Hover sampul dan kartu |
 | `--dur-warna` | 500ms | adventech.io `transition: all ease .5s` | Pergantian tema baca, latar |
 | `--dur-langit` | 2000ms | Kosio | Perpindahan warna dan posisi matahari di Langit |
@@ -66,7 +68,8 @@
 
 - **Header:** transparan di atas langit, lalu menjadi putih dengan `border-b` setelah 24px scroll (`--dur-hover`).
 - **Menu/popover:** masuk `--dur-masuk` (skala .95 → 1, *opacity* 0 → 1), keluar `--dur-keluar`. Untuk komponen Radix (pilihan `Select`, nanti `Menu`/`Popover`) gerak ini tersedia sebagai utilitas `menu-gerak` di `globals.css`, berbasis `data-state`.
-- **Sheet HP:** naik dari bawah 200ms *ease-out*, turun 150ms *ease-in*.
+- **Sheet HP:** naik dari bawah 200ms *ease-out*, turun 150ms *ease-in* (utilitas `sheet-gerak`).
+- **Scrim dialog dan sheet:** hanya *opacity*, masuk `--dur-masuk` dan keluar `--dur-keluar` (utilitas `scrim-gerak`). Panel `Dialog` dan `Toast` memakai `menu-gerak`.
 - **Indikator segmen** di Opsi Baca (Terang/Sepia/Gelap/Otomatis) berpindah dengan transisi latar `--dur-hover`.
 
 ### 4.5 Transisi halaman

@@ -115,6 +115,8 @@
   --dur-keluar: 75ms; /* MenuItems leave */
   --dur-masuk: 100ms; /* MenuItems enter */
   --dur-hover: 200ms; /* tombol duration-200 */
+  --dur-sheet-naik: 200ms; /* MOTION §4.4: sheet HP naik (ease-out) */
+  --dur-sheet-turun: 150ms; /* MOTION §4.4: sheet HP turun (ease-in) */
   --dur-angkat: 250ms; /* .adventech-download-link */
   --dur-warna: 500ms; /* transition: all ease .5s */
   --dur-langit: 2000ms; /* Kosio */
