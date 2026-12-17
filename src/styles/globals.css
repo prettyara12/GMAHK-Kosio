@@ -86,6 +86,31 @@
   }
 }
 
+/* Menu, select, popover (MOTION.md §4.4): masuk skala .95 → 1 dan opacity 0 → 1
+   selama --dur-masuk, keluar kebalikannya selama --dur-keluar. */
+@utility menu-gerak {
+  &[data-state="open"] {
+    animation: menu-masuk var(--dur-masuk) var(--ease-masuk);
+  }
+  &[data-state="closed"] {
+    animation: menu-keluar var(--dur-keluar) var(--ease-keluar) forwards;
+  }
+}
+
+@keyframes menu-masuk {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes menu-keluar {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
 /* Matikan gerak non-esensial (MOTION.md §1.4 dan §5). */
 @media (prefers-reduced-motion: reduce) {
   *,
