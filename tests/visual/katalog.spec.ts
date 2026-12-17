@@ -111,3 +111,96 @@ test("label checkbox ikut menjadi target sentuh setinggi 44px", async ({ page })
   const baris = await kotak.evaluate((el) => el.parentElement!.getBoundingClientRect().height);
   expect(baris).toBeGreaterThanOrEqual(44);
 });
+
+test("menu dibuka dengan keyboard, butirnya setinggi 44px, dan Esc mengembalikan fokus", async ({
+  page,
+}) => {
+  await page.goto("/katalog");
+  await page.mouse.move(0, 0);
+  const pemicu = page.locator("button[aria-haspopup=menu]", { hasText: "Bagikan" });
+  const menu = page.getByRole("menu");
+  // Ulangi sampai halaman terhidrasi dan Enter benar-benar membuka menu.
+  await expect(async () => {
+    await pemicu.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  await expect(page.getByRole("menuitem", { name: "Salin tautan" })).toBeFocused();
+  const tinggi = await page
+    .getByRole("menuitem")
+    .evaluateAll((el) => el.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(tinggi).toHaveLength(3);
+  for (const t of tinggi) expect(t).toBeGreaterThanOrEqual(44);
+  const hasil = await new AxeBuilder({ page }).include("[role=menu]").analyze();
+  expect(hasil.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(pemicu).toBeFocused();
+});
+
+test("dialog mengunci fokus, lolos axe di tema gelap, dan Esc menutupnya", async ({ page }) => {
+  await page.goto("/katalog");
+  await page.evaluate(() => {
+    document.documentElement.setAttribute("data-gerak", "kurang");
+    document.documentElement.setAttribute("data-tema", "gelap");
+  });
+  const pemicu = page.getByRole("button", { name: "Opsi baca" });
+  const dialog = page.getByRole("dialog", { name: "Opsi baca" });
+  await expect(async () => {
+    await pemicu.click();
+    await expect(dialog).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  }
+  const hasil = await new AxeBuilder({ page })
+    .include("[role=dialog]")
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(hasil.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(pemicu).toBeFocused();
+});
+
+test("sheet menempel di bawah layar HP dan tidak melebar", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/katalog");
+  await page.evaluate(() => document.documentElement.setAttribute("data-gerak", "kurang"));
+  const sheet = page.getByRole("dialog", { name: "Pilih minggu" });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Pilih minggu" }).click();
+    await expect(sheet).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  const kotak = await sheet.boundingBox();
+  expect(kotak).not.toBeNull();
+  expect(Math.round(kotak!.y + kotak!.height)).toBe(800);
+  expect(Math.round(kotak!.x)).toBe(0);
+  expect(Math.round(kotak!.width)).toBe(360);
+});
+
+test("toast muncul di dalam layar HP dan bisa ditutup", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/katalog");
+  await page.evaluate(() => document.documentElement.setAttribute("data-gerak", "kurang"));
+  const toast = page.getByRole("region", { name: /Notifikasi/ }).locator("li");
+  await expect(async () => {
+    await page.getByRole("button", { name: "Galat" }).click();
+    await expect(toast.first()).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  await expect(toast.first()).toContainText("Gagal mengirim");
+  const kotak = await toast.first().boundingBox();
+  expect(kotak!.x).toBeGreaterThanOrEqual(0);
+  expect(kotak!.x + kotak!.width).toBeLessThanOrEqual(360);
+  expect(kotak!.y + kotak!.height).toBeLessThanOrEqual(800);
+
+  await toast.first().getByRole("button", { name: "Tutup" }).click();
+  await expect(toast).toHaveCount(0);
+});

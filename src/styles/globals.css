@@ -111,6 +111,50 @@
   }
 }
 
+/* Scrim di belakang dialog dan sheet: hanya opacity, mengikuti durasi menu. */
+@utility scrim-gerak {
+  &[data-state="open"] {
+    animation: pudar-masuk var(--dur-masuk) var(--ease-masuk);
+  }
+  &[data-state="closed"] {
+    animation: pudar-keluar var(--dur-keluar) var(--ease-keluar) forwards;
+  }
+}
+
+@keyframes pudar-masuk {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pudar-keluar {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Sheet HP (MOTION.md §4.4): naik dari bawah 200ms ease-out, turun 150ms ease-in. */
+@utility sheet-gerak {
+  &[data-state="open"] {
+    animation: sheet-naik var(--dur-sheet-naik) var(--ease-masuk);
+  }
+  &[data-state="closed"] {
+    animation: sheet-turun var(--dur-sheet-turun) var(--ease-keluar) forwards;
+  }
+}
+
+@keyframes sheet-naik {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-turun {
+  to {
+    transform: translateY(100%);
+  }
+}
+
 /* Matikan gerak non-esensial (MOTION.md §1.4 dan §5). */
 @media (prefers-reduced-motion: reduce) {
   *,

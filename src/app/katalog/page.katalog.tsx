@@ -12,6 +12,7 @@ import { Sampul } from "@/components/ui/sampul";
 import { Select } from "@/components/ui/select";
 import { Memuat, Shimmer, ShimmerDaftar } from "@/components/ui/shimmer";
 
+import { ContohLapisan } from "./contoh-lapisan";
 import { PengaturTampilan } from "./pengatur-tampilan";
 
 import type { Metadata } from "next";
@@ -234,6 +235,10 @@ export default function Katalog() {
             <Checkbox label="Pilihan terkunci" disabled />
           </div>
         </form>
+      </Bagian>
+
+      <Bagian judul="Menu, Dialog, Sheet, Toast">
+        <ContohLapisan />
       </Bagian>
 
       <Bagian judul="Shimmer">
