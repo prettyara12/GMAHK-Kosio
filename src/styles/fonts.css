@@ -129,14 +129,28 @@
     U+A720-A7FF;
 }
 
-/* Fallback Lato: Arial disesuaikan ke metrik Lato */
+/* Fallback Lato 400: Arial disesuaikan ke metrik Lato 400 */
 @font-face {
   font-family: "Lato Fallback";
-  src: local("Arial");
+  font-weight: 400;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
   ascent-override: 100.88%;
   descent-override: 21.77%;
   line-gap-override: 0%;
   size-adjust: 97.84%;
+}
+
+/* Fallback Lato 700: Arial Bold disesuaikan ke metrik Lato 700 */
+@font-face {
+  font-family: "Lato Fallback";
+  font-weight: 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold");
+  ascent-override: 106.32%;
+  descent-override: 22.95%;
+  line-gap-override: 0%;
+  size-adjust: 92.83%;
 }
 
 /* PT Serif 400 normal, latin */
@@ -214,12 +228,28 @@
     U+A720-A7FF;
 }
 
-/* Fallback PT Serif: Times New Roman disesuaikan ke metrik PT Serif */
+/* Fallback PT Serif 400: Times New Roman disesuaikan ke metrik PT Serif 400 */
 @font-face {
   font-family: "PT Serif Fallback";
-  src: local("Times New Roman");
+  font-weight: 400;
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"),
+    local("LiberationSerif");
   ascent-override: 94.7%;
   descent-override: 26.07%;
   line-gap-override: 0%;
   size-adjust: 109.71%;
+}
+
+/* Fallback PT Serif 700: Times New Roman Bold disesuaikan ke metrik PT Serif 700 */
+@font-face {
+  font-family: "PT Serif Fallback";
+  font-weight: 700;
+  src:
+    local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"),
+    local("LiberationSerif-Bold");
+  ascent-override: 92.97%;
+  descent-override: 25.59%;
+  line-gap-override: 0%;
+  size-adjust: 111.76%;
 }

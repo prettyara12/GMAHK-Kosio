@@ -12,11 +12,64 @@ const require = createRequire(import.meta.url);
 const akar = join(import.meta.dirname, "..");
 
 const fontkitMod = require("next/dist/compiled/@next/font/dist/fontkit").default;
-const {
-  getFallbackMetricsFromFontFile,
-} = require("next/dist/compiled/@next/font/dist/local/get-fallback-metrics-from-font-file");
 
 const bukaFont = fontkitMod.default || fontkitMod;
+
+// Font sistem pengganti per kategori dan berat. Lebar rata-rata (satuan em × unitsPerEm) diukur
+// dengan algoritma next/font (calcAverageWidth) dari berkas Windows: nilai 400 sama dengan
+// konstanta next/font, nilai 700 dari arialbd.ttf dan timesbd.ttf. Liberation Sans/Serif
+// (Linux) bermetrik sama dengan Arial/Times, jadi override yang sama berlaku untuknya.
+const FALLBACK = {
+  "sans-serif": [
+    {
+      berat: 400,
+      nama: "Arial",
+      lokal: ["Arial", "ArialMT", "Liberation Sans", "LiberationSans"],
+      lebarRata: 934.5116279069767,
+    },
+    {
+      berat: 700,
+      nama: "Arial Bold",
+      lokal: ["Arial Bold", "Arial-BoldMT", "Liberation Sans Bold", "LiberationSans-Bold"],
+      lebarRata: 1011.046511627907,
+    },
+  ],
+  serif: [
+    {
+      berat: 400,
+      nama: "Times New Roman",
+      lokal: ["Times New Roman", "TimesNewRomanPSMT", "Liberation Serif", "LiberationSerif"],
+      lebarRata: 854.3953488372093,
+    },
+    {
+      berat: 700,
+      nama: "Times New Roman Bold",
+      lokal: [
+        "Times New Roman Bold",
+        "TimesNewRomanPS-BoldMT",
+        "Liberation Serif Bold",
+        "LiberationSerif-Bold",
+      ],
+      lebarRata: 907.5581395348837,
+    },
+  ],
+};
+const UPM_FALLBACK = 2048;
+
+// Algoritma next/font getFallbackMetricsFromFontFile, dengan lebar fallback per berat.
+function metrikFallback(font, wajah) {
+  const huruf = "aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ";
+  const lebar = font.glyphsForString(huruf).map((g) => g.advanceWidth);
+  const rata = lebar.reduce((a, b) => a + b, 0) / lebar.length;
+  const sizeAdjust = rata / font.unitsPerEm / (wajah.lebarRata / UPM_FALLBACK);
+  const persen = (v) => `${Math.abs(v * 100).toFixed(2)}%`;
+  return {
+    ascentOverride: persen(font.ascent / (font.unitsPerEm * sizeAdjust)),
+    descentOverride: persen(font.descent / (font.unitsPerEm * sizeAdjust)),
+    lineGapOverride: persen(font.lineGap / (font.unitsPerEm * sizeAdjust)),
+    sizeAdjust: persen(sizeAdjust),
+  };
+}
 
 const KELUARGA = [
   {
@@ -85,20 +138,28 @@ for (const k of KELUARGA) {
     }
   }
 
-  // Fallback bermetrik (seperti adjustFontFallback next/font), dari berkas 400 normal latin.
-  const contoh = bukaFont(readFileSync(join(folder, "files", `${k.id}-latin-400-normal.woff2`)));
-  const m = getFallbackMetricsFromFontFile(contoh, k.kategori);
-  blok.push(
-    `/* Fallback ${k.nama}: ${m.fallbackFont} disesuaikan ke metrik ${k.nama} */
+  // Fallback bermetrik (seperti adjustFontFallback next/font): satu wajah untuk berat biasa
+  // (dari berkas 400) dan satu untuk tebal (dari berkas 700). Tanpa wajah tebal, teks tebal
+  // memakai Arial/Times biasa yang ditebalkan sintetis dan lebarnya meleset ±5% dari Lato
+  // 700, sehingga tautan header bergeser saat font dimuat (CLS).
+  for (const wajah of FALLBACK[k.kategori]) {
+    const contoh = bukaFont(
+      readFileSync(join(folder, "files", `${k.id}-latin-${wajah.berat}-normal.woff2`)),
+    );
+    const m = metrikFallback(contoh, wajah);
+    blok.push(
+      `/* Fallback ${k.nama} ${wajah.berat}: ${wajah.nama} disesuaikan ke metrik ${k.nama} ${wajah.berat} */
 @font-face {
   font-family: "${k.nama} Fallback";
-  src: local("${m.fallbackFont}");
+  font-weight: ${wajah.berat};
+  src: ${wajah.lokal.map((n) => `local("${n}")`).join(", ")};
   ascent-override: ${m.ascentOverride};
   descent-override: ${m.descentOverride};
   line-gap-override: ${m.lineGapOverride};
   size-adjust: ${m.sizeAdjust};
 }`,
-  );
+    );
+  }
 }
 
 writeFileSync(
